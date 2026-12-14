@@ -1,18 +1,27 @@
 # Selah showcase
 
-Spanish-first, responsive showcase for the in-development Christian social app Selah. Branding and feature direction are grounded in the SELAH project context and supplied app screenshots.
+This Spanish-language site introduces Selah, a Christian social app in development. It runs directly from the repository root without a build step or runtime dependencies.
 
-No build or dependencies required. From the repository root, preview with `python3 -m http.server 4173`. Website files are served directly from the repository root.
+## Local preview
 
-Pages: `index.html` introduces Selah and its app features; `equipo.html` presents founder Kevin Isaac G.C. and designer Dulce Lluvia M.C. The founder portrait is supplied by the project owner.
+For a local preview with video seeking, run `ruby -run -e httpd . -b 127.0.0.1 -p 4174` from this folder with WEBrick installed. Open [the homepage](http://127.0.0.1:4174/) or [the video section](http://127.0.0.1:4174/#crecer).
 
-`privacy/index.html` adds the Spanish privacy policy at `/privacy` (served as `/privacy/` by static hosting). It includes an index, metadata, light/dark appearance, and links from both existing footers. Translation is left to the browser. The policy is visibly marked as a draft because the iOS implementation has not been verified. See `PRIVACY-REVIEW.md` for the evidence, outstanding decisions, and GitHub Pages publication checks before using the URL for App Store or AdMob.
+For a quick layout check, `python3 -m http.server 4173 --bind 127.0.0.1` also serves [the homepage](http://127.0.0.1:4173/). This server may not support media byte ranges.
 
+## Pages and interactions
 
-Community coverage includes topic groups (up to 8 members and 2 memberships per person, based on the Selah group specifications), testimonies, and prayer requests. The website presents these app features; it does not accept posts, prayers, or group memberships.
+- **Ver demo** on `index.html` plays a guided tour of devotions, reading plans and Bible trivia, then shows the home feed, chats and profile. The links in [Selah en video](index.html#crecer) play individual clips. Arrow keys, touch swipes and the on-screen controls change views. **Ampliar** opens the current video or screenshot in its own tab. Esc closes the tour. Without JavaScript, preview links open their media directly.
+- A pause control stops the ambient effects. The operating system’s reduced-motion setting disables the effects and starts the tour in manual mode. All pages follow the system’s appearance. The star logo’s gold (`#D6BE80`) accents both themes. Dark mode pairs it with black and white. Light mode uses navy (`#13213A`) text for contrast. The app screenshots and Kevin Isaac’s portrait retain their original colors in both themes.
+- The group chat is an illustrative conversation. The group specifications allow up to eight people per group and two groups per person. The site does not accept posts, prayer requests or memberships. It advertises no launch date, signup or download.
+- Sharing uses the canonical URL at [selahunidos.com](https://selahunidos.com/), with clipboard and plain-text fallbacks.
+- `equipo.html` presents Kevin Isaac G.C. and Dulce Lluvia M.C. and includes the volunteer contact.
+- `privacy/index.html` serves the Spanish privacy draft at `/privacy/`. See [the review notes](PRIVACY-REVIEW.md) for unresolved iOS implementation details and publication checks. Microsoft Clarity is present on the home and team pages.
+- `404.html` provides a return link to the homepage on the custom domain and GitHub Pages project previews.
 
-Features: screenshot phone frames, centered scroll narrative, keyboard-accessible links between the three app previews, FAQ disclosures, native sharing or clipboard fallback, scroll reveals, and reduced-motion support. Original supplied images are retained in the parent folder; optimized website copies live in `assets`.
+## Assets
 
-There is no email collection, launch date, download link, or fabricated testimonial. App features are labeled as in development. The SELAH wordmark uses Hurricane Regular. Site text uses Arimo Regular and Bold, with Avenir and Arial fallbacks. Fonts load through Google Fonts.
+The app screenshots, screen recordings, founder portrait and star mark come from the project. The mountain backdrop and three feature illustrations were generated for this site and compressed to WebP. The illustrated people are separate from the team profiles.
 
-Appearance automatically follows the device with `prefers-color-scheme`: warm ivory and dark text in light mode, black and gold in dark mode. Browser chrome also adapts. Screenshots retain their original appearance. Change the operating system appearance or use browser developer tools to test both modes.
+`assets/demo/` contains short, silent H.264 excerpts of the three screen recordings, WebP stills for each video, and the new chat and profile screenshots. The tour loads MP4 files only on playback. For production, serve them with the `video/mp4` content type and byte-range support.
+
+Newsreader is used for headings and DM Sans for body text and controls. Both fonts and Hurricane are served from `assets/fonts/` with their SIL Open Font Licenses. The original SELAH wordmark uses Hurricane. The site makes no font requests to external services.

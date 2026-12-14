@@ -1,16 +1,24 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#090909" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#faf8f3" media="(prefers-color-scheme: light)">
-  <title>Selah — Donde la fe nos une</title>
-  <meta name="description" content="Selah es una red social cristiana en desarrollo. Descubre su feed de testimonios, música y videos, sus chats y sus grupos por tema.">
-     <link rel="canonical" href="https://selahunidos.com/">
+  <meta name="theme-color" content="#f4f6fb" media="(prefers-color-scheme: light)">
+  <title>Selah — La fe se vive mejor juntos</title>
+  <meta name="description" content="Descubre Selah, la red social cristiana en desarrollo para compartir testimonios, hacer amigos y crecer en Cristo. Explora la demo de la app.">
+  <link rel="canonical" href="https://selahunidos.com/">
   <meta property="og:url" content="https://selahunidos.com/">
-  <meta property="og:title" content="Selah — Donde la fe nos une"><meta property="og:description" content="Conoce Selah, una red social cristiana en desarrollo para compartir historias de fe, hacer amigos y conversar en grupos.">
-  <link rel="icon" href="assets/star.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css?v=7fd1a46901b9">
+  <meta property="og:title" content="Selah — La fe se vive mejor juntos">
+  <meta property="og:description" content="Conoce la red social cristiana que estamos creando para compartir historias, orar unos por otros y crecer en Cristo.">
+  <meta property="og:image" content="https://selahunidos.com/assets/atardecer.webp">
+  <link rel="icon" href="assets/star.svg" type="image/svg+xml">
+  <link rel="preload" as="image" href="assets/atardecer.webp">
+  <link rel="preload" as="font" href="assets/fonts/newsreader-latin-standard-normal.woff2" type="font/woff2" crossorigin>
+  <link rel="preload" as="font" href="assets/fonts/newsreader-latin-standard-italic.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=12">
+  <script src="app.js?v=9" defer></script>
   <script type="text/javascript">
     (function(c,l,a,r,i,t,y){
       c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
@@ -21,101 +29,221 @@
 </head>
 <body class="home">
 <a class="skip" href="#main">Ir al contenido</a>
-<header><a href="#" class="brand" aria-label="Selah, inicio"><img src="assets/star.svg" width="28" height="34" alt=""><span>SELAH</span></a><nav aria-label="Navegación principal"><a href="#vision">La visión</a><a href="#features">La experiencia</a><a href="#vida-en-comunidad">Comunidad</a><a href="equipo.html">El equipo</a></nav><a class="nav-cta" href="#comunidad">Sé parte</a></header>
+<header class="site-header wrap">
+  <a href="#vision" class="brand" aria-label="Selah, inicio"><img src="assets/star.svg" width="28" height="35" alt=""><span>SELAH</span></a>
+  <nav id="main-nav" aria-label="Navegación principal">
+    <a href="#vision" aria-current="page">Inicio</a>
+    <a href="#features">La app</a>
+    <a href="#vida-en-comunidad">Comunidad</a>
+    <a href="equipo.html">El equipo</a>
+    <a href="#preguntas">Preguntas</a>
+  </nav>
+  <a class="nav-cta" href="#comunidad" data-share><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V2m-5 5 5-5 5 5M5 11H3.5v9a1.5 1.5 0 0 0 1.5 1.5h14a1.5 1.5 0 0 0 1.5-1.5v-9H19"/></svg>Compartir</a>
+  <button class="menu-toggle" aria-expanded="false" aria-label="Menú" aria-controls="main-nav" hidden><span></span><span></span></button>
+</header>
 <main id="main">
-  <section class="opening" aria-labelledby="intro-question">
-    <div class="opening-stage">
-      <div class="opening-sky" aria-hidden="true"></div>
-      <img class="opening-star" src="assets/star.svg" width="30" height="38" alt="">
-      <div class="opening-messages">
-        <div class="opening-question">
-          <h1 id="intro-question">¿Quién más<br>comparte <em>tu fe?</em></h1>
-          <p>Estamos creando Selah, una red social cristiana.</p>
-        </div>
-        <div class="opening-answer">
-          <h2>Donde la fe<br><em>nos une.</em></h2>
-          <p>En Selah podrás compartir cómo vives tu fe, conocer a otros cristianos y conversar en grupos sobre lo que te importa.</p>
-        </div>
-      </div>
-      <a class="button gold" href="#features">Descubre Selah</a>
+  <section class="hero" id="vision" aria-labelledby="intro">
+    <div class="sky" aria-hidden="true">
+      <span class="meteor"></span>
+      <span class="twinkle"></span><span class="twinkle"></span><span class="twinkle"></span>
     </div>
-    <span id="vision" class="vision-anchor" aria-hidden="true"></span>
+    <div class="hero-layout wrap">
+      <div class="hero-copy">
+        <p class="eyebrow"><img src="assets/star.svg" width="16" height="20" alt="">Red social cristiana</p>
+        <h1 id="intro">La fe se vive<br><em>mejor juntos.</em></h1>
+        <p class="lead">En Selah podrás compartir tu historia, hacer amigos que oren contigo y crecer en Cristo cada día.</p>
+        <div class="actions">
+          <a class="button" href="#features">Explorar Selah <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+          <a class="watch" href="assets/demo/devocionales.mp4" data-tour="grow" data-play>
+            <span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4.7a1.5 1.5 0 0 1 2.3-1.3l12 7.3a1.5 1.5 0 0 1 0 2.6l-12 7.3A1.5 1.5 0 0 1 6 19.3Z"/></svg></span>
+            Ver demo
+          </a>
+        </div>
+      </div>
+      <div class="showcase">
+        <div class="orbit" aria-hidden="true"><img src="assets/star.svg" width="16" height="20" alt=""><img src="assets/star.svg" width="16" height="20" alt=""></div>
+        <a class="device" href="assets/feed.jpg" data-tour="feed" aria-label="Abrir la demo del inicio de Selah">
+          <span class="screen"><img src="assets/feed.jpg" width="647" height="1400" alt="Video de un guitarrista en el inicio de Selah" fetchpriority="high"></span>
+        </a>
+        <button class="reaction glass" type="button" aria-label="Animar corazones" hidden>
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <defs>
+              <linearGradient id="heart-gold" x2=".3" y2="1">
+                <stop stop-color="#ffedbc"/><stop offset=".5" stop-color="var(--accent)"/><stop offset="1" stop-color="#b88b35"/>
+              </linearGradient>
+            </defs>
+            <path fill="url(#heart-gold)" d="M24 43C20 42 3 29 3 17 3 4 18 1 24 11 30 1 45 4 45 17 45 29 28 42 24 43Z"/>
+            <path d="M8 17q1-7 7-7" fill="none" stroke="#fff" stroke-linecap="round" opacity=".65" stroke-width="2.4"/>
+          </svg>
+        </button>
+        <a class="devotional glass" href="assets/demo/devocionales.mp4" data-tour="grow">
+          <span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14"/></svg></span><span><b>Devocional de hoy</b> Juan 3:16</span>
+        </a>
+      </div>
+    </div>
+    <a class="scroll-down" href="#features" aria-label="Bajar a la experiencia Selah"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></a>
+    <button class="motion" aria-label="Pausar animaciones" hidden>
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14m8-14v14"/><path d="m7 4 12 8-12 8Z"/></svg>
+    </button>
   </section>
 
-  <section class="product-tour" id="features" aria-label="La experiencia Selah">
-    <nav class="tour-nav" aria-label="Vistas de la aplicación">
-      <a href="#testimonios">Comparte</a>
-      <a href="#conecta">Conecta</a>
-      <a href="#crece">Crece</a>
-    </nav>
-    <article class="product-chapter" id="testimonios" aria-labelledby="share-title">
-      <div class="chapter-content">
-        <div data-scroll-reveal>
-          <h2 id="share-title">Un feed de<br><em>historias de fe.</em></h2>
-          <p>En el feed podrás descubrir lo que publican otros cristianos y compartir algo tuyo, desde una canción hasta un testimonio.</p>
-        </div>
-        <div class="product-art" data-scroll-reveal><div class="phone tour-phone"><img src="assets/feed.jpg" width="647" height="1400" alt="Una publicación musical en el feed de Selah"></div></div>
-      </div>
-    </article>
-    <article class="product-chapter" id="conecta" aria-labelledby="connect-title">
-      <div class="chapter-content">
-        <div data-scroll-reveal>
-          <h2 id="connect-title">Una amistad empieza<br><em>con un saludo.</em></h2>
-          <p>Encontrarás personas que comparten tu fe y podrás escribirles por chat.</p>
-        </div>
-        <div class="product-art" data-scroll-reveal><div class="phone tour-phone"><img src="assets/chats.jpg" width="554" height="1200" alt="Vista de chats y contactos de Selah" loading="lazy"></div></div>
-      </div>
-    </article>
-    <article class="product-chapter" id="crece" aria-labelledby="grow-title">
-      <div class="chapter-content">
-        <div data-scroll-reveal>
-          <h2 id="grow-title">Hazle espacio<br><em>a la Palabra.</em></h2>
-          <p>Tendrás devocionales, planes de lectura de la Biblia y un lugar para guardar tus reflexiones.</p>
-        </div>
-        <div class="product-art" data-scroll-reveal><div class="phone tour-phone"><img src="assets/grow.jpg" width="554" height="1200" alt="Devocional de hoy, plan de lectura y notas en la pantalla Crecer" loading="lazy"></div></div>
-      </div>
-    </article>
-    <p class="tour-note">Vistas de la app en desarrollo. El diseño y las funciones pueden cambiar.</p>
+  <section id="features" class="section wrap" aria-labelledby="experience">
+    <div class="section-intro" data-reveal>
+      <p class="eyebrow"><img src="assets/star.svg" width="16" height="20" alt="">La experiencia Selah</p>
+      <h2 id="experience">Tu fe, <em>en lo cotidiano.</em></h2>
+    </div>
+    <div class="features">
+      <article id="testimonios" data-reveal>
+        <div class="photo"><img fetchpriority="low" src="assets/guitarra.webp" alt="" width="800" height="800"></div>
+        <h3>Comparte tu historia</h3>
+        <p>Un testimonio, una canción o un video. Lo que Dios está haciendo en tu vida puede animar a alguien más.</p>
+        <a href="assets/feed.jpg" data-tour="feed">Ver el inicio <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+      </article>
+      <article id="conecta" data-reveal>
+        <div class="photo"><img fetchpriority="low" src="assets/amistad.webp" alt="" width="800" height="800"></div>
+        <h3>Haz nuevos amigos</h3>
+        <p>¿Te identificaste con una historia? Saluda por chat a quien la compartió y cuéntale por qué te llegó.</p>
+        <a href="assets/demo/chats.webp" data-tour="chats">Ver los chats <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+      </article>
+      <article id="crece" data-reveal>
+        <div class="photo"><img fetchpriority="low" src="assets/biblia.webp" alt="" width="800" height="800"></div>
+        <h3>Haz una pausa con Dios</h3>
+        <p>Empieza el día con un devocional, lee la Biblia a tu ritmo y guarda lo que aprendes en tus notas.</p>
+        <a href="#crecer">Ver los videos <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+      </article>
+    </div>
+    <p class="development">Selah está en desarrollo. Puedes <a href="assets/demo/devocionales.mp4" data-tour="grow" data-play>ver la demo</a> sin registrarte.</p>
   </section>
 
-  <section id="vida-en-comunidad" aria-label="La vida en comunidad">
-    <article class="reading-chapter" id="grupos">
-      <div class="chapter-content" data-scroll-reveal>
-        <h2>Un grupo pequeño.<br><em>Espacio para tu voz.</em></h2>
-        <p>Podrás unirte a grupos por tema para hablar de la Biblia, compartir preguntas y escuchar cómo viven su fe los demás.</p>
-        <dl class="group-limits">
-          <div><dt>Personas por grupo</dt><dd>Hasta 8</dd></div>
-          <div><dt>Grupos a la vez</dt><dd>Hasta 2</dd></div>
+  <section id="vida-en-comunidad" class="groups" aria-labelledby="group-title">
+    <div id="grupos" class="wrap section">
+      <div data-reveal>
+        <p class="eyebrow"><img src="assets/star.svg" width="16" height="20" alt="">Comunidad</p>
+        <h2 id="group-title">Un grupo pequeño.<br><em>Tu lugar en la mesa.</em></h2>
+        <p>Comparte tus dudas sobre la Biblia, pide oración o cuéntale al grupo algo que agradeces hoy. Habrá espacio para escuchar a cada persona.</p>
+        <dl>
+          <div><dt>personas por grupo</dt><dd>Hasta 8</dd></div>
+          <div><dt>grupos a la vez</dt><dd>Hasta 2</dd></div>
         </dl>
       </div>
-    </article>
-  </section>
-
-  <section class="reading-chapter" aria-labelledby="team-title">
-    <div class="chapter-content" data-scroll-reveal>
-      <h2 id="team-title">¿Quién está<br><em>detrás de Selah?</em></h2>
-      <a class="button" href="equipo.html">Conoce al equipo</a>
+      <div class="conversation" data-reveal>
+        <div class="chat-heading">
+          <span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14"/></svg></span><div><h3>Leamos juntos</h3><small>Ejemplo de un chat de grupo</small></div>
+        </div>
+        <div class="messages">
+          <p><b>Ana</b>¿Qué parte del Salmo 23 les dio paz hoy?</p>
+          <p><b>Diego</b>La idea de que Dios camina conmigo, incluso en los días difíciles.</p>
+          <p>¿Lo volvemos a leer juntos mañana?</p>
+        </div>
+      </div>
     </div>
   </section>
 
-  <section class="home-faq" id="preguntas" aria-labelledby="faq-title">
-    <div class="chapter-content" data-scroll-reveal><h2 id="faq-title">¿Tienes <em>preguntas?</em></h2></div>
-    <div class="faq-list">
-      <details><summary>¿Qué es Selah?<span aria-hidden="true">+</span></summary><p>Es una red social cristiana en desarrollo para conocer personas que comparten tu fe, publicar lo que vives y crecer juntos en Cristo.</p></details>
-      <details><summary>¿Cuándo podré descargar la app?<span aria-hidden="true">+</span></summary><p>Selah todavía está en desarrollo y aún no hay una fecha de lanzamiento anunciada.</p></details>
-      <details><summary>¿Qué podré hacer en Selah?<span aria-hidden="true">+</span></summary><p id="peticiones">Podrás publicar testimonios y videos, conversar por chat, participar en grupos y compartir peticiones de oración. También estamos preparando devocionales, planes de lectura y notas personales.</p></details>
-      <details><summary>¿Cómo funcionan los grupos?<span aria-hidden="true">+</span></summary><p>Cada grupo reunirá hasta ocho personas para conversar por texto sobre un tema. Podrás participar en dos grupos a la vez.</p></details>
-      <details><summary>¿Cómo puedo apoyar el proyecto?<span aria-hidden="true">+</span></summary><p>Puedes compartir Selah con tu comunidad o <a href="equipo.html#colabora">colaborar con el equipo</a>.</p></details>
+  <section class="wrap section lessons" id="crecer" aria-labelledby="lessons-title" data-reveal>
+    <div class="lesson-intro">
+      <p class="eyebrow"><img src="assets/star.svg" width="16" height="20" alt="">Selah en video</p>
+      <h2 id="lessons-title">Un momento<br><em>para crecer.</em></h2>
+    </div>
+    <div class="lesson-list">
+      <a href="assets/demo/devocionales.mp4" data-tour="grow">
+        <span class="device"><span class="screen"><img loading="lazy" src="assets/demo/devocionales.webp" alt="" width="620" height="1342"></span></span>
+        <span class="play-icon" aria-hidden="true"></span>
+        <span>Devocionales<small>Haz una pausa para orar en silencio.</small></span>
+        <time datetime="PT16S">0:16</time>
+      </a>
+      <a href="assets/demo/lectura.mp4" data-tour="lectura">
+        <span class="device"><span class="screen"><img loading="lazy" src="assets/demo/lectura.webp" alt="" width="620" height="1342"></span></span>
+        <span class="play-icon" aria-hidden="true"></span>
+        <span>Plan de lectura<small>Retoma la Biblia donde te quedaste.</small></span>
+        <time datetime="PT7S">0:07</time>
+      </a>
+      <a href="assets/demo/trivia.mp4" data-tour="trivia">
+        <span class="device"><span class="screen"><img loading="lazy" src="assets/demo/trivia.webp" alt="" width="620" height="1342"></span></span>
+        <span class="play-icon" aria-hidden="true"></span>
+        <span>Trivia bíblica<small>¿Cuánto recuerdas del libro de Hechos?</small></span>
+        <time datetime="PT19S">0:19</time>
+      </a>
     </div>
   </section>
 
-  <section class="reading-chapter" id="comunidad" aria-labelledby="community-title">
-    <div class="chapter-content" data-scroll-reveal>
-      <h2 id="community-title">¿Con quién<br><em>compartirías Selah?</em></h2>
-      <p>Invita a esa persona a conocer lo que estamos construyendo.</p>
-      <button class="button gold" id="share-button">Comparte Selah</button>
-      <p class="share-status" id="share-status" role="status"></p>
+  <section class="wrap section faq" id="preguntas" aria-labelledby="faq-title">
+    <div data-reveal>
+      <p class="eyebrow"><img src="assets/star.svg" width="16" height="20" alt="">Preguntas frecuentes</p>
+      <h2 id="faq-title">¿Tienes <em>dudas?</em></h2>
+      <a class="text-link" href="equipo.html">Conoce al equipo <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+    </div>
+    <div class="faq-list" data-reveal>
+      <details><summary>¿Qué es Selah?</summary><p>Es una red social cristiana en desarrollo para conocer a personas que comparten tu fe, contar lo que vives y crecer juntos en Cristo.</p></details>
+      <details><summary>¿Ya puedo probar la app?</summary><p>Puedes <a href="assets/demo/devocionales.mp4" data-tour="grow" data-play>ver la demo</a> sin registrarte. Incluye videos de los devocionales, el plan de lectura y la trivia, además de vistas del inicio, los chats y el perfil. La app sigue en desarrollo y aún no tiene fecha de lanzamiento.</p></details>
+      <details><summary>¿Qué podré compartir?</summary><p id="peticiones">Podrás publicar testimonios, música y videos, conversar por chat y compartir peticiones de oración. Desde <a href="assets/demo/perfil.webp" data-tour="perfil">tu perfil</a> podrás volver a tus publicaciones y favoritos.</p></details>
+      <details><summary>¿Cómo funcionan los grupos?</summary><p>Podrás elegir hasta dos grupos a la vez según los temas que te interesen. En cada uno podrán conversar por texto hasta ocho personas.</p></details>
+      <details><summary>¿Cómo puedo apoyar el proyecto?</summary><p>Puedes <a href="#comunidad">compartir Selah</a> con tu comunidad o <a href="equipo.html#colabora">colaborar con el equipo</a>.</p></details>
     </div>
   </section>
-</main><footer><a href="#" class="brand"><span>SELAH</span></a><p>Donde la fe nos une.</p><a class="footer-team" href="equipo.html">Conoce al equipo</a><a href="/privacy">Privacidad</a><a href="#main">Volver arriba</a><div class="footer-bottom"><span>© 2026 Selah. Un proyecto en construcción.</span><span>Con fe, desde el comienzo.</span></div></footer>
-<script src="app.js?v=ea28e7acc841"></script></body></html>
+
+  <section id="comunidad" class="invitation" aria-labelledby="share-title">
+    <div data-reveal>
+      <img src="assets/star.svg" alt="" width="28" height="35">
+      <h2 id="share-title">¿Con quién te gustaría<br><em>vivir tu fe?</em></h2>
+      <p>Invita a esa persona a descubrir Selah contigo.</p>
+      <button class="button" id="share-button" data-share hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V2m-5 5 5-5 5 5M5 11H3.5v9a1.5 1.5 0 0 0 1.5 1.5h14a1.5 1.5 0 0 0 1.5-1.5v-9H19"/></svg>Compartir Selah</button>
+      <noscript><a href="https://selahunidos.com/">selahunidos.com</a></noscript>
+    </div>
+  </section>
+</main>
+<footer class="wrap">
+  <a href="#vision" class="brand" aria-label="Selah, inicio"><img src="assets/star.svg" width="28" height="35" alt=""><span>SELAH</span></a>
+  <a href="equipo.html">Conoce al equipo</a>
+  <a href="privacy/">Privacidad</a>
+  <a href="#main">Volver arriba <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></a>
+  <div class="footer-bottom"><span>© 2026 Selah. Aplicación en desarrollo.</span><span>Donde la fe nos une.</span></div>
+</footer>
+<div role="status" class="share-status" id="share-status"></div>
+
+<dialog class="tour" aria-labelledby="tour-title">
+  <button type="button" class="close" aria-label="Cerrar demo" autofocus>
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>
+  </button>
+  <div class="tour-layout">
+    <div class="device">
+      <div class="screen">
+        <video data-view="grow" data-src="assets/demo/devocionales.mp4" poster="assets/demo/devocionales.webp" preload="none" muted playsinline aria-label="Devocional El amor de Dios con una reflexión y un minuto de silencio"></video>
+        <video data-view="lectura" data-src="assets/demo/lectura.mp4" poster="assets/demo/lectura.webp" preload="none" muted playsinline aria-label="Plan de Proverbios con 12 de 31 días completados y el capítulo 13 como próxima lectura" hidden></video>
+        <video data-view="trivia" data-src="assets/demo/trivia.mp4" poster="assets/demo/trivia.webp" preload="none" muted playsinline aria-label="Trivia de Hechos con preguntas de opción múltiple, respuestas y referencias bíblicas" hidden></video>
+        <img data-view="feed" src="assets/feed.jpg" alt="Video de un guitarrista en el inicio de Selah" width="647" height="1400" hidden>
+        <img data-view="chats" src="assets/demo/chats.webp" alt="Conversaciones, grupos y contactos a los que puedes saludar" width="620" height="1342" loading="lazy" hidden>
+        <img data-view="perfil" src="assets/demo/perfil.webp" alt="Perfil con seguidores y accesos a la actividad, el historial y las publicaciones" width="620" height="1342" loading="lazy" hidden>
+      </div>
+    </div>
+    <div class="tour-copy">
+      <h2 id="tour-title" class="eyebrow">Demo de Selah <span class="step-count"></span></h2>
+      <div aria-live="polite" aria-atomic="true">
+        <div data-view="grow"><h3>Devocionales</h3><p>Explora «El amor de Dios», una reflexión sobre Juan 3:16. Elige cuánto tiempo quieres pasar en silencio antes de leer.</p></div>
+        <div data-view="lectura" hidden><h3>Plan de lectura</h3><p>Lee Proverbios en 31 días. Cada vez que vuelvas, verás tu progreso y el capítulo que te toca leer.</p></div>
+        <div data-view="trivia" hidden><h3>Trivia bíblica</h3><p>Elige un tema y responde cinco preguntas. Después de cada respuesta podrás consultar la cita bíblica.</p></div>
+        <div data-view="feed" hidden><h3>Inicio</h3><p>Aquí encontrarás canciones y testimonios de otros cristianos. Con el botón + podrás compartir tu historia.</p></div>
+        <div data-view="chats" hidden><h3>Chats</h3><p>Con «Saludar» podrás iniciar una conversación con alguien a quien sigues y conocer su historia.</p></div>
+        <div data-view="perfil" hidden><h3>Tu perfil</h3><p>Vuelve a tus publicaciones, encuentra tus favoritos y revisa tu historial desde un solo lugar.</p></div>
+      </div>
+      <div class="chapters" role="group" aria-label="Secciones de la demo">
+        <button data-step="grow" aria-label="Ver devocionales" title="Devocionales"></button>
+        <button data-step="lectura" aria-label="Ver plan de lectura" title="Plan de lectura"></button>
+        <button data-step="trivia" aria-label="Ver trivia bíblica" title="Trivia bíblica"></button>
+        <button data-step="feed" aria-label="Ver inicio" title="Inicio"></button>
+        <button data-step="chats" aria-label="Ver chats" title="Chats"></button>
+        <button data-step="perfil" aria-label="Ver tu perfil" title="Tu perfil"></button>
+      </div>
+      <div class="tour-controls">
+        <button class="previous" aria-label="Vista anterior"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+        <button class="autoplay" aria-label="Reproducir demo">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14m8-14v14"/><path d="m7 4 12 8-12 8Z"/></svg>
+        </button>
+        <button class="next" aria-label="Vista siguiente"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+        <a class="expand" target="_blank" rel="noopener" aria-label="Ampliar en otra pestaña">Ampliar <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 19 5M7 5h12v12"/></svg></a>
+      </div>
+      <small class="video-error" role="status" hidden>No se pudo reproducir el video. Prueba a abrirlo con «Ampliar».</small>
+    </div>
+  </div>
+</dialog>
+</body>
+</html>

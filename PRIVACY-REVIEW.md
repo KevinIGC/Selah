@@ -2,6 +2,8 @@
 
 Revisión sustantiva: 24 de noviembre de 2026. **Borrador pendiente de aprobación.**
 
+**Actualización del sitio, 14 de diciembre de 2026.** Las páginas ahora cargan las tipografías desde `assets/fonts/` en el mismo alojamiento. Se actualizó esa descripción en el borrador. La demo muestra capturas locales y un ejemplo de conversación. Inicio y equipo mantienen la integración de Clarity. Las referencias a Google Fonts en la revisión de noviembre describen la versión anterior.
+
 ## Implementación del sitio
 
 - `privacy/index.html`: página completa en español, sin selector de idioma ni traducción propia; el navegador puede traducirla.
