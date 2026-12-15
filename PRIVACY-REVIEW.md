@@ -2,13 +2,13 @@
 
 ## Novedades por correo · 15 de diciembre de 2026
 
-La [sección de novedades](https://selahunidos.com/#novedades) está visible. Las altas siguen en pausa. La página permite consultar el borrador del aviso [en español](https://selahunidos.com/privacy/#novedades) y [en inglés](https://selahunidos.com/privacy/#email-updates), así como solicitar la baja por correo. Los enlaces personales de baja siguen funcionando.
+La [sección de novedades](https://selahunidos.com/#novedades) está visible. Las altas siguen en pausa. La página permite consultar las opciones de baja y privacidad [en español](https://selahunidos.com/privacy/#novedades) y [en inglés](https://selahunidos.com/privacy/#email-updates), así como solicitar la baja por correo. Los enlaces personales de baja siguen funcionando.
 
 - La lista es independiente de las cuentas de la app. La lista se limita a personas de 18 años o más. El formulario separa la declaración de mayoría de edad del consentimiento para recibir correos. No pide fecha de nacimiento ni documentos.
 - La suscripción vence tras 12 meses sin envíos. La baja y el vencimiento impiden la reactivación mientras el registro permanezca en la lista. La vista previa de registros inactivos solo muestra totales. La eliminación sigue siendo manual.
 - Las páginas de inicio y equipo solo cargan Microsoft Clarity si la persona lo autoriza desde el pie de página. Puede retirar el permiso en ese mismo lugar. Las páginas de privacidad y de baja no cargan Clarity.
 
-Antes de abrir las altas quedan pendientes la identificación y el domicilio del responsable en el aviso y los plazos de conservación aplicables. La declaración de la persona no verifica su edad de forma independiente.
+Antes de abrir las altas hay que aprobar la identidad y el domicilio del responsable, el contacto, la fecha de vigencia, los plazos de bloqueo y conservación y el mecanismo de ejercicio de derechos. Revisar si la asociación con un proyecto cristiano puede revelar creencias religiosas y si se requiere consentimiento expreso por escrito con autenticación conforme a los artículos 2 y 8 de la [LFPDPPP](https://www.diputados.gob.mx/LeyesBiblio/pdf/LFPDPPP.pdf). La nueva versión del código fuente evita revelar el estado de un correo en la respuesta, desactiva Clarity en la portada que admite altas y vincula el consentimiento a una versión del aviso. Las nuevas propuestas de aviso se mantienen fuera del sitio público. La declaración de la persona no verifica su edad de forma independiente.
 
 ## Revisión anterior de la app y del sitio
 

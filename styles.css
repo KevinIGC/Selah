@@ -546,25 +546,25 @@ header nav a[aria-current] { font-weight: 650; color: var(--accent-text); }
   background: linear-gradient(to right, transparent, var(--accent));
 }
 .updates-star::after { transform: rotate(180deg); }
-.subscription .eyebrow { justify-content: center; margin-bottom: 1.25rem; }
 .subscription h2 em { display: block; }
 .updates-copy {
-  max-width: 38rem;
-  margin: 1.25rem auto 2rem;
+  max-width: 32rem;
+  margin: 1rem auto .65rem;
   color: var(--muted);
   font-size: clamp(1rem, 1.35vw, 1.12rem);
   text-wrap: balance;
 }
-#updates-paused {
-  max-width: 29rem;
-  margin: 0 auto .75rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--accent-line);
-  text-wrap: balance;
-  font-weight: 550;
+#novedades:not([data-signups="open"]) noscript { display: none; }
+#updates-start { margin: .65rem auto; }
+#updates-panel { max-width: 39rem; margin: 0 auto; }
+#updates-privacy {
+  scroll-margin-top: 1rem; margin: 1.2rem auto; padding: 1rem 0;
+  text-align: start; border-block: 1px solid var(--line); overflow-wrap: anywhere;
+  font-size: .94rem; line-height: 1.55; color: var(--muted);
 }
-#novedades:not([data-signups="open"]) noscript,
-#novedades[data-signups="open"] #updates-paused { display: none; }
+#updates-privacy strong, #updates-privacy a { color: var(--accent-text); }
+#updates-privacy p { margin-block: .5rem; }
+#updates-privacy a { text-decoration: underline; text-underline-offset: 3px; }
 #subscribe { max-width: 37rem; margin: 0 auto; }
 .updates-row, .updates-email { display: flex; align-items: center; }
 .updates-row {
@@ -614,7 +614,7 @@ header nav a[aria-current] { font-weight: 650; color: var(--accent-text); }
 .updates-note, .updates-links { font-size: .84rem; color: var(--muted); }
 .updates-note { max-width: 31rem; text-wrap: balance; margin-inline: auto; }
 .updates-note + .updates-note { margin-top: .6rem; }
-.updates-links { flex-wrap: wrap; gap: 0 1.3rem; }
+.updates-links { flex-wrap: wrap; gap: 0 1.15rem; }
 .updates-links a, .updates-language { display: inline-flex; align-items: center; min-height: 44px; gap: .4rem; }
 .updates-links a, .updates-language:hover { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 600px) {

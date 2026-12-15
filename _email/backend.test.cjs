@@ -5,10 +5,12 @@ const { readFileSync } = require('node:fs');
 const { randomUUID, createHmac } = require('node:crypto');
 const vm = require('node:vm');
 
+const noticeVersion = '2020-01-01.' + 'a'.repeat(64);
+const release = JSON.stringify({version:noticeVersion, contact:'privacy@example.org'});
 function fixture() {
   const rows = [], calls = [], triggers = [], sent = [];
   const cache = new Map();
-  const properties = new Map([['SELAH_SPREADSHEET_ID', 'test'], ['SELAH_SIGNUPS_ENABLED', 'true']]);
+  const properties = new Map([['SELAH_SPREADSHEET_ID', 'test'], ['SELAH_EMAIL_RELEASE', release]]);
   const sheet = {
     getLastRow: () => rows.length,
     getMaxColumns: () => 26,
@@ -102,7 +104,7 @@ function fixture() {
   calls.length = 0;
   function post(overrides, event = {}) {
     const parameter = overrides?.action ? overrides :
-      { email: '  Test+Selah@Example.COM ', adult: 'true', consent: 'true', language: 'es', elapsed: '1200', website: '', ...overrides };
+      { noticeVersion, email: '  Test+Selah@Example.COM ', adult: 'true', consent: 'true', language: 'es', elapsed: '1200', website: '', ...overrides };
     return context.doPost({
       postData: { length: 120, type: 'application/x-www-form-urlencoded;charset=UTF-8' },
       parameter,
@@ -113,6 +115,10 @@ function fixture() {
   return { post, rows, calls, lock, context, properties, triggers, sent, draft };
 }
 
+// The private browser suite imports the same fake services without running this suite.
+module.exports = { fixture };
+if (require.main !== module) return;
+
 test('upgrades seven columns without changing records, key or trigger on re-run', () => {
   const { rows, post, context, triggers, properties } = fixture();
   post();
@@ -122,7 +128,7 @@ test('upgrades seven columns without changing records, key or trigger on re-run'
   context.setupSubscriptions();
   context.setupSubscriptions();
   assert.deepEqual(rows[1], previous);
-  assert.deepEqual(rows[0].slice(7), ['Last update sent at', 'Inactive since']);
+  assert.deepEqual(rows[0].slice(7), ['Last update sent at', 'Inactive since', 'Consent notice version']);
   assert.ok(key);
   assert.equal(properties.get('SELAH_UNSUBSCRIBE_KEY'), key);
   assert.deepEqual(triggers.map(t => t.getHandlerFunction()), ['expireSubscriptions']);
@@ -142,15 +148,16 @@ test('missing trigger permission stops setup before it locks or changes the shee
 
 test('signup and duplicate lookups stay locked until flush and preserve consent', () => {
   const { rows, post, calls } = fixture();
-  assert.deepEqual(post(), { ok: true, status: 'subscribed' });
+  assert.deepEqual(post(), { ok: true, status: 'processed' });
   assert.deepEqual(calls, ['lock', 'append', 'flush', 'release']);
   const row = rows[1];
-  assert.equal(row.length, 9);
+  assert.equal(row.length, 10);
+  assert.equal(row[9], noticeVersion);
   assert.match(row[0], /^[a-f0-9-]{36}$/);
   assert.equal(row[1], 'test+selah@example.com');
   assert.equal(row[2].getTime(), row[6].getTime());
   assert.deepEqual(row.slice(3, 6), ['Subscribed', 'es', 'Selah homepage v2']);
-  assert.deepEqual(post({ email: row[1], language: 'en' }), { ok: true, status: 'already_subscribed' });
+  assert.deepEqual(post({ email: row[1], language: 'en' }), { ok: true, status: 'processed' });
   assert.deepEqual(calls.slice(-4), ['lock', 'search', 'flush', 'release']);
   assert.equal(row[4], 'es');
   assert.equal(rows.length, 2);
@@ -210,7 +217,7 @@ test('only a valid signed link can opt out its own address, idempotently', () =>
   assert.equal(rows[1][8], time);
   assert.equal(rows[1][3], 'Unsubscribed');
   assert.equal(rows[2][3], 'Subscribed');
-  assert.equal(post().status, 'inactive');
+  assert.equal(post().status, 'processed');
   assert.equal(sent.length, 0);
 });
 
@@ -221,14 +228,14 @@ test('expiry uses last sent date or registration, handles leap day and never rev
   assert.equal(context.expiresAt_(rows[1]).toISOString(),'2021-02-28T12:34:56.000Z');
   rows[2][7] = new Date();
   rows[3][3] = 'Unsubscribed';
-  assert.equal(post({email:'4@example.com'}).status, 'inactive');
+  assert.equal(post({email:'4@example.com'}).status, 'processed');
   assert.equal(context.expireSubscriptions(), 1);
   assert.equal(context.expireSubscriptions(), 0);
   assert.deepEqual(rows.slice(1).map(r => r[3]), ['Expired','Subscribed','Unsubscribed','Expired']);
   assert.ok(rows[1][8] instanceof Date);
   assert.equal(rows[2][8], '');
   assert.equal(rows[3][8], '');
-  assert.equal(post({email:'1@example.com'}).status, 'inactive');
+  assert.equal(post({email:'1@example.com'}).status, 'processed');
   assert.equal(rows.length, 5);
 });
 
@@ -248,6 +255,8 @@ test('preview and owner-approved sending use the same private link and only a su
   context.sendPreparedUpdate();
   assert.equal(sent.length, 1);
   assert.equal(sent[0].to, row[1]);
+  assert.equal(sent[0].replyTo, 'privacy@example.org');
+  assert.ok(sent[0].body.endsWith('privacy@example.org'));
   assert.equal(sent[0].body.split(String.fromCharCode(10))[3], link);
   assert.ok(sent[0].body.startsWith('Visit https://selahunidos.com/'));
   assert.equal(sent[0].htmlBody, undefined);
@@ -288,13 +297,13 @@ test('requires a separate adult declaration before looking up an email', () => {
   assert.equal(post({}, { parameters: { adult: ['true', 'false'] } }).status, 'rejected');
   assert.deepEqual(calls, []);
   assert.equal(rows.length, 1);
-  assert.equal(post().status, 'subscribed');
-  assert.equal(rows[1].length, 9);
+  assert.equal(post().status, 'processed');
+  assert.equal(rows[1].length, 10);
 });
 
 test('the previous age declaration cannot qualify a signup for the adult list', () => {
   const { post, rows, calls } = fixture();
-  const legacy = { eligible: 'true', email: 'old@example.org', consent: 'true', language: 'en', elapsed: '1300' };
+  const legacy = { noticeVersion, eligible: 'true', email: 'old@example.org', consent: 'true', language: 'en', elapsed: '1300' };
   assert.deepEqual(post(legacy, { parameter: legacy, parameters: Object.fromEntries(
     Object.entries(legacy).map(([key, value]) => [key, [value]])
   ) }), { ok: false, status: 'missing_eligibility' });
@@ -311,7 +320,7 @@ test('a legacy signup stays excluded from updates and can still opt out', () => 
   draft.splice(0, 4, row[0], 'News', 'Test update', 'SEND');
   context.sendPreparedUpdate();
   assert.equal(sent.length, 0);
-  assert.equal(post().status, 'inactive');
+  assert.equal(post().status, 'processed');
   assert.equal(row[5], 'Selah homepage');
   assert.equal(post({ action: 'unsubscribe', token }).status, 'unsubscribed');
 });
@@ -321,10 +330,11 @@ test('signup is off by default and leaves signed opt-outs available', () => {
   post();
   const token = new URL(context.unsubscribeLink_(rows[1])).hash.slice(1);
   calls.length = 0;
-  properties.delete('SELAH_SIGNUPS_ENABLED');
+  properties.delete('SELAH_EMAIL_RELEASE');
+  properties.set('SELAH_SIGNUPS_ENABLED', 'true');
   assert.deepEqual(post(), { ok: false, status: 'paused' });
   for (const value of ['false', '', 'TRUE', '1']) {
-    properties.set('SELAH_SIGNUPS_ENABLED', value);
+    properties.set('SELAH_EMAIL_RELEASE', value);
     assert.equal(post({email: 'another@example.com'}).status, 'paused');
   }
   assert.deepEqual(calls, []);
@@ -345,4 +355,56 @@ test('inactive preview only returns aggregate counts and never changes the sheet
   const before = JSON.stringify(rows);
   assert.deepEqual({...context.previewInactiveRecords()}, { Unsubscribed: 1, Expired: 1, missingInactiveDate: 1 });
   assert.equal(JSON.stringify(rows), before);
+});
+
+test('missing, stale, malformed or future approval cannot cause a lookup or send', () => {
+  const { post, calls, rows, properties } = fixture();
+  for (const version of ['', undefined, noticeVersion.replace('01-01', '01-02')]) {
+    assert.equal(post({noticeVersion:version}).status, 'paused');
+  }
+  for (const [date, contact] of [['2099-01-01','privacy@example.org'], ['2020-02-31','privacy@example.org'], ['2020-01-01','bad']]) {
+    const version = date + '.' + 'b'.repeat(64);
+    properties.set('SELAH_EMAIL_RELEASE', JSON.stringify({version, contact}));
+    assert.equal(post({noticeVersion:version}).status, 'paused');
+  }
+  assert.deepEqual(calls, []);
+  assert.equal(rows.length, 1);
+});
+
+test('recheck inside the lock stops a pending signup after a pause', () => {
+  const { post, rows, lock, properties } = fixture();
+  lock.tryLock = () => { properties.delete('SELAH_EMAIL_RELEASE'); return true; };
+  assert.equal(post().status, 'paused');
+  assert.equal(rows.length, 1);
+});
+
+test('nine-column upgrade preserves opt-out links and excludes unverifiable consent from sending', () => {
+  const { rows, post, context, draft, sent } = fixture();
+  post();
+  for (const row of rows) row.length = 9;
+  const token = new URL(context.unsubscribeLink_(rows[1])).hash.slice(1);
+  context.setupSubscriptions();
+  assert.equal(rows[0][9], 'Consent notice version');
+  assert.equal(rows[1][9], undefined);
+  draft.splice(0,4,rows[1][0], 'News', 'Hello', 'SEND');
+  context.sendPreparedUpdate();
+  assert.equal(sent.length, 0);
+  assert.equal(post({action:'unsubscribe', token}).status, 'unsubscribed');
+});
+
+test('same public receipt for new, duplicate and inactive addresses with no reactivation', () => {
+  const { post, rows, context, sent, properties, draft } = fixture();
+  const receipt = post();
+  assert.deepEqual(post(), receipt);
+  properties.delete('SELAH_EMAIL_RELEASE');
+  draft.splice(0,4,rows[1][0], 'News', 'Hello', 'SEND');
+  assert.throws(() => context.sendPreparedUpdate(), /paused/);
+  assert.equal(sent.length, 0);
+  properties.set('SELAH_EMAIL_RELEASE', release);
+  for (const state of ['Unsubscribed', 'Expired']) {
+    rows[1][3] = state;
+    assert.deepEqual(post(), receipt);
+    assert.equal(rows[1][3], state);
+  }
+  assert.equal(rows.length, 2);
 });

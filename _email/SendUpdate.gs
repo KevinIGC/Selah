@@ -19,16 +19,18 @@ function sendPreparedUpdate() {
       return;
     }
     const row = entry.row;
+    const release = emailRelease_();
+    if (!release) throw new Error('Sending is paused. Check the approved email release.');
     if (!validEmail_(row[1]) || !['es', 'en'].includes(row[4])) throw new Error('Check this subscriber’s address and language.');
     const footer = row[4] === 'en'
       ? 'Unsubscribe from Selah updates'
       : 'Cancelar la suscripción a las novedades de Selah';
-    const body = [message.trim(), '', footer, unsubscribeLink_(row), 'selah.app.unidos@gmail.com'].join('\n');
+    const body = [message.trim(), '', footer, unsubscribeLink_(row), release.contact].join('\n');
 
     // Consume the one-use confirmation before calling MailApp, including on ambiguous failures.
     draft.getRange('D2').setValue('Check send result before retrying');
     SpreadsheetApp.flush();
-    MailApp.sendEmail({ to: row[1], subject: subject.trim(), body, name: 'Selah', replyTo: 'selah.app.unidos@gmail.com' });
+    MailApp.sendEmail({ to: row[1], subject: subject.trim(), body, name: 'Selah', replyTo: release.contact });
     const sentAt = new Date();
     sheet.getRange(entry.number, 8).setValue(sentAt);
     draft.getRange('D2').setValue(sentAt);

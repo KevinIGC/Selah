@@ -6,29 +6,29 @@ The files here contain source code, documentation and synthetic tests. Publishin
 
 ## Current release · signups paused
 
-The homepage displays a bilingual pause notice and support links. The email form stays hidden. The web app rejects signups with `{"ok":false,"status":"paused"}` before any email lookup unless the Script property `SELAH_SIGNUPS_ENABLED` is exactly `true`. Keep this property absent while reviewing privacy. Opt-outs and the daily expiry check stay available. The web app has no route for reading the list or sending mail.
+A bilingual coming-soon message links to privacy and unsubscribe help. The form is hidden. Leave both `SELAH_SIGNUPS_ENABLED` (legacy deployments) and `SELAH_EMAIL_RELEASE` (this version) absent. Never enable the old switch. New code returns `paused` before lookup if there is no valid release, its date has not arrived or the notice version is missing or stale. This release also gates the optional sender. Signed opt-outs and daily expiry remain available. There is no public list or mail-sending route.
 
 Run **previewInactiveRecords** in the editor to count unsubscribed and expired rows, including the number missing valid deactivation dates. The execution log only shows totals. It makes no edits and applies no deletion deadline. The daily job only changes status. Maintain preview-only cleanup until applicable retention requirements have been reviewed.
 
 ### Eligibility and inactive records
 
-The mailing list is for adults aged 18 or older who can consent on their own and enter their own address. The form uses two separate unchecked boxes. Apps Script requires `adult=true` and `consent=true`. A previous form sending only `eligible=true` cannot register anyone. This is self-declaration. It does not independently verify age, jurisdiction or email ownership. Do not collect birth dates or IDs. No new sheet column is needed. Before sending, exclude any older records lacking the adult declaration.
+The mailing list is for adults aged 18 or older who can consent on their own and enter their own address. The form uses two separate unchecked boxes. Apps Script requires `adult=true` and `consent=true`. A previous form sending only `eligible=true` cannot register anyone. This is self-declaration. It does not independently verify age, jurisdiction or email ownership. Do not collect birth dates or IDs. Source identifies the adult form. Column J records the notice version. Earlier rows without this evidence stay excluded from the optional sender. Never retrofit consent.
 
 If a subscriber appears to be under 18, stop sends immediately. In the private Subscribers tab locate the exact affected address. For an active row set D to `Unsubscribed` and I to the current date and time as a fixed value. Leave already inactive rows inactive. Clear any pending send authorization for that row in the Update tab. Do not ask for age evidence or record the reason in the list. Signed unsubscribe links and status checks still work. Use the same status change for a support opt-out.
 
 For opt-outs, suspected underage signups and expired records, remove the entire record as soon as retention obligations permit. No optional grace period or matching code is planned. Review the actual deadline and any applicable hold, copies, version history, previews and sender drafts before authorizing deletion. No timer deletes rows. The public form cannot reactivate an inactive row. Once erased, that address can be entered again as a new signup.
 
-For an enabled test, use a separate test deployment and private test sheet. In that test copy set the property above, change `data-signups="paused"` to `data-signups="open"` on `section#novedades`, and point the preview copy of `email-api.js` to the test deployment. Keep the form's own hidden attribute. The signup checks below assume an enabled test copy. Never test expiry by changing real subscriber dates.
+For development, run the local backend tests and the separate private browser suite. It uses fictitious records and Google service substitutes. Keep previews, legal configuration and release files outside the public repository. Use a separate deployment and test Sheet for any future Google integration tests involving writes.
 
-Before reopening production, complete the [privacy review](../PRIVACY-REVIEW.md), replace the draft and paused messages in both languages, and verify what visitors see at collection. After the approved notice is in place, set `SELAH_SIGNUPS_ENABLED` to `true` in Script properties and publish the homepage with `data-signups="open"`. Keep the form and its details hidden in HTML so only the initialized script can expose them. To pause again, remove the property first, set `data-signups="paused"` and publish the updated site. Changing a Script property alone requires no Apps Script redeployment.
+After legal approval, generate the matching release from the private notice sources. Review the bilingual simplified notice above the fields and both full notices at `/privacy/email/`. Install the upgraded backend and publish the approved site files first. The inline signup panel only appears after the visitor chooses to join. The homepage needs both `data-signups="open"` and a versioned notice. Finally set `SELAH_EMAIL_RELEASE` to the exact generated JSON containing the version and contact in Script properties. The version consists of the effective date (YYYY-MM-DD), a dot and the SHA-256 revision digest. This public version identifies the approved copy. It does not authenticate visitors or prove that they read it. To pause immediately, remove the release property and republish the paused homepage. Preserve old notices and versions privately for consent review.
 
-The home and team footers offer analytics controls. Without permission neither page should request Clarity. Verify accept, reload, decline, and revisit both pages using a clean profile. The privacy and unsubscribe pages should never request Clarity.
+The home and team footers offer analytics controls. The active signup homepage, privacy and unsubscribe pages must never load Clarity, even if the browser previously opted in. Test acceptance and revocation on the team page and the paused homepage.
 
 ## Upgrade the existing Selah Email project
 
-1. Keep the existing Sheet and the `SELAH_SPREADSHEET_ID` property. Check that its **Subscribers** tab still has the original seven headers and that H and I are free. Preserve any unrelated code. Replace the previous handler file in **Selah Email** with [SelahEmail.gs](SelahEmail.gs). Do not keep two copies.
+1. Keep the existing Sheet and the `SELAH_SPREADSHEET_ID` property. Check that its **Subscribers** tab has the expected seven, nine or ten headers, with any columns you need to add empty. Preserve any unrelated code. Replace the previous handler file in **Selah Email** with [SelahEmail.gs](SelahEmail.gs). Do not keep two copies.
 2. For automatic link insertion and send dates, add [SendUpdate.gs](SendUpdate.gs) as a second script file in the same project. Omit this file if you want to send manually and avoid granting email permission.
-3. Save, select **setupSubscriptions** in the editor and click **Run** using the deployment owner account. Review the requested permissions. This adds columns H and I, generates a private signing key in Script properties and creates a daily [installable trigger](https://developers.google.com/apps-script/guides/triggers/installable). Run setup from only one Google account. Check **Triggers** for a single `expireSubscriptions` timer. Never publish, replace or delete `SELAH_UNSUBSCRIBE_KEY`. Replacing it invalidates links already in emails.
+3. Save, select **setupSubscriptions** in the editor and click **Run** using the deployment owner account. Review the requested permissions. This adds missing headers through J, preserves existing rows, generates a private signing key in Script properties and creates a daily [installable trigger](https://developers.google.com/apps-script/guides/triggers/installable). Run setup from only one Google account. Check **Triggers** for a single `expireSubscriptions` timer. Never publish, replace or delete `SELAH_UNSUBSCRIBE_KEY`. Replacing it invalidates links already in emails.
 4. If you previously sent updates, enter the last actual send date and time for each recipient in H before the first daily run. Otherwise leave H blank. Do not fill in today's date just because you upgraded. See the expiration rules below.
 5. Choose **Deploy → Manage deployments → existing web app → Edit → New version → Deploy**. Keep **Execute as Me** and **Who has access Anyone**. Updating that deployment retains the current `/exec` address. No Sheet credentials belong in the website.
 6. Publish the website changes together, including `analytics.js`, `equipo.html`, `email-api.js`, `subscribe.js`, `index.html`, `styles.css`, the `unsubscribe/` directory and the `privacy/` files. The unsubscribe page must be live at the custom domain before using links in real emails. Complete the test below with a disposable record. There is no need to recreate the Sheet.
@@ -41,7 +41,7 @@ If an older setup already added H and I and created `SELAH_UNSUBSCRIBE_KEY` but 
 
 ## Test an unsubscribe without sending email
 
-1. Use an existing project test row while paused. Otherwise, in a test environment, register a unique test address at `example.com` or one you control. Copy **only its subscriber ID** from column A to a new Script property called `SELAH_PREVIEW_ID`. Never use someone else's row for testing.
+1. Use an isolated test environment with a fictitious versioned registration at `example.com`. Copy **only its subscriber ID** from column A to a new Script property called `SELAH_PREVIEW_ID`. Never use someone else's row for testing.
 2. Run `prepareUnsubscribeLink` in the editor. Refresh Project Settings and copy the generated `SELAH_PREVIEW_LINK` property privately. Keep the complete link, including everything after the #. Anyone with the link can opt out this one address. No email or signing key appears in the URL.
 3. Open it in a signed-out browser. For a local preview before publication, replace only the origin with `http://127.0.0.1:4173` while the local server is running. The local site still points to the configured Google deployment. Opening the page alone must leave the row unchanged. The page clears the token from the address bar, so reopen the original link if you refresh.
 4. Click **Confirmar baja** or **Confirm unsubscribe**. Verify D becomes `Unsubscribed` and I contains the time. Reopening and confirming the original link is safe. Another signup must not reactivate the row. A modified token must not change any record. Delete just the two preview properties when finished.
@@ -76,7 +76,7 @@ Run `sendPreparedUpdate` in the editor **only to send a real message**. It check
 1. Open the existing **Selah Email** project in [Apps Script](https://script.google.com/). Copy the entire contents of [SelahEmail.gs](SelahEmail.gs) into the editor. You can replace an empty `myFunction` stub in `Code.gs` or add a script file named `SelahEmail`. Preserve unrelated code and ensure there is only one `doPost` handler. Review the project before enabling anonymous access, particularly any existing `doGet` code or extra permissions.
 2. Save. In **Project Settings → Script properties**, add the property `SELAH_SPREADSHEET_ID`. Paste the actual ID as its value, without quotes, brackets or the full URL. Save the property. [Google's Script Properties guide](https://developers.google.com/apps-script/guides/properties) explains where the setting lives.
 3. Return to **Editor**, select `setupSubscriptions` and click **Run**. Review spreadsheet and trigger access for the deploying account. Only install the optional sender if you want to grant permission to send mail.
-4. Look for the **Subscribers** tab and the daily trigger. Setup upgrades the original seven-column table in place and stops on unexpected header layouts. Preserve these columns in order.
+4. Look for the **Subscribers** tab and the daily trigger. Setup upgrades the original seven- or nine-column table in place and stops on unexpected header layouts. Preserve these columns in order.
 
 | Column | Contents |
 | --- | --- |
@@ -89,6 +89,7 @@ Run `sendPreparedUpdate` in the editor **only to send a real message**. It check
 | G · Consent date and time | Server time of acceptance of the explicit opt-in |
 | H · Last update sent at | Blank until an update is sent |
 | I · Inactive since | Time the system marked the record unsubscribed or expired |
+| J · Consent notice version | Server-selected effective date and revision digest for the displayed notices and consent text |
 
 ## 3. Deploy the web app
 
@@ -100,23 +101,23 @@ Run `sendPreparedUpdate` in the editor **only to send a real message**. It check
 ## 4. Connect and preview the homepage
 
 1. The public `/exec` URL is configured in [email-api.js](../email-api.js) for both forms. If it changes, replace `endpoint` and bump the script version on the homepage and unsubscribe page. This is the only Google configuration the browser needs.
-2. From the repository root run `python3 -m http.server 4173 --bind 127.0.0.1`. Open [Spanish](http://127.0.0.1:4173/#novedades) and [English](http://127.0.0.1:4173/?lang=en#novedades). Use the language control under the form to switch. The rest of the site stays in Spanish. The section reads the page language by default and honors `?lang=es` or `?lang=en`. It stores no preference in the browser.
-3. Review the [Spanish](../privacy/index.html#novedades) and [English](../privacy/index.html#email-updates) subscription notices and the [outstanding privacy decisions](../PRIVACY-REVIEW.md). Confirm who handles requests, the retention process and who has access to subscriber records before public collection. Verify [Clarity masking](https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-masking) with synthetic data.
-4. Publish all the website files listed in upgrade step 6 through the existing GitHub Pages workflow. Keep the current assets and `app.js`. There is no build step. Treat repository contents as public.
+2. From the repository root run `python3 -m http.server 4173 --bind 127.0.0.1`. Open [Spanish](http://127.0.0.1:4173/#novedades) and [English](http://127.0.0.1:4173/?lang=en#novedades). Use the language control in the section to switch. The rest of the site stays in Spanish. The section reads the page language by default and honors `?lang=es` or `?lang=en`. It stores no preference in the browser.
+3. Review the [outstanding privacy decisions](../PRIVACY-REVIEW.md). Check the approved Spanish and English copies and their links in the release. Verify that the open form sends no requests to Clarity.
+4. Publish all the website files listed in upgrade step 6 through the existing GitHub Pages workflow. Keep the current assets and `app.js`. GitHub Pages serves static files. Generate any legal release privately before publishing. Treat repository contents as public.
 5. Repeat the browser checks on [the production origin](https://selahunidos.com/#novedades) in a signed-out or private window. Check mobile and desktop, both themes and both languages.
 
 ## 5. Test the complete flow
 
-Use an address you control or a unique synthetic address at `example.com` in the isolated test project. Leave production records unchanged. The checks below require a deployed backend. For offline backend tests using in-memory Google service substitutes, run `node --test _email/backend.test.cjs` with a recent Node.js version.
+Use a unique synthetic address at `example.com` in the isolated test project. Leave production records unchanged. The checks below require a deployed backend. For offline backend tests using in-memory Google service substitutes, run `node --test _email/backend.test.cjs` with a recent Node.js version.
 
 | Check | Expected result |
 | --- | --- |
 | Submit a blank or malformed address, then a valid address without the adult declaration, then without email consent | Localized field error and focus. No POST and no row. |
-| Check the adult declaration and consent and submit a new mixed-case address after at least one second on the page | Loading appears. Repeated taps send one POST. A readable JSON reply with `ok: true` and `status: "subscribed"` shows the thank-you message. H and I start blank. |
-| Reload and repeat with different case, surrounding spaces or a different language | `already_subscribed` and one unchanged row. |
+| Check the adult declaration and consent and submit a new mixed-case address after at least one second on the page | Loading appears. Repeated taps send one POST. A readable JSON reply with `ok: true` and `status: "processed"` shows a neutral receipt. H and I start blank. J matches the notice. |
+| Reload and repeat with different case, surrounding spaces or a different language | The same receipt and one unchanged row. |
 | Submit the same new address from two tabs together | One row with one UUID. The second request sees the existing subscription or a temporary busy response. Retry safely after contention. |
 | Submit a second new address from the English form | English confirmation and `en` in E. The Spanish form records `es`. |
-| Change a test row's D value to `Unsubscribed`, then try it again | No reactivation or duplicate. The form explains how to contact the team. |
+| Change a test row's D value to `Unsubscribed`, then try it again | No reactivation or duplicate. The same neutral receipt is displayed. |
 | Switch DevTools Network to Offline after page load, then submit | Error and retry with input preserved. Restore connectivity. If a response was lost after saving, retry returns the existing record. |
 
 To check server-side validation independently, run the following in browser DevTools on your isolated, enabled test site. It reads the same public endpoint configured in the script. Each test uses intentionally invalid data and should leave the sheet unchanged.
@@ -127,6 +128,7 @@ const endpoint = source.match(/const endpoint = '([^']+)'/)[1];
 if (!endpoint.endsWith('/exec')) throw new Error('Configure the web app URL first');
 for (const change of [{ adult: 'false' }, { consent: 'false' }, { email: 'bad' }, { website: 'bot' }]) {
   const body = new URLSearchParams({
+    noticeVersion: document.getElementById('updates-privacy').dataset.version,
     email: 'check@example.com', language: 'es', elapsed: '2000', website: '', adult: 'true', consent: 'true', ...change
   });
   const response = await fetch(endpoint, { method: 'POST', body, credentials: 'omit' });
@@ -150,4 +152,4 @@ In the browser's Network panel, filter for `exec` and `googleusercontent`. A [si
 - Monitor the project address in the privacy draft for support requests. Handle a confirmed manual opt-out by changing D to `Unsubscribed` and entering the time in I. The automatic flow verifies a [signed token](https://developers.google.com/apps-script/reference/utilities/utilities#computeHmacSha256Signature(String,String)) before processing the opt-out. The UUID alone is insufficient.
 - One script project must handle all writes for the same list. The [script lock](https://developers.google.com/apps-script/reference/lock/lock) covers duplicate lookup, append and flush. Other projects and manual spreadsheet edits do not participate in this lock. Keep addresses normalized and avoid manual changes to email values. A retry never updates original consent, language or status.
 - Validation accepts ordinary ASCII addresses with a dotted domain and rejects formula-leading characters. Language and source are restricted. The hidden field, elapsed-time check, request size limit and best-effort global limit of 60 validated attempts per minute deter basic spam. The global limit also affects legitimate bursts. Monitor usage before launch.
-- The public form records consent as submitted. It does not verify mailbox ownership. The distinct duplicate response can disclose whether a submitted address is registered. Review this trade-off and consider verified opt-in before wider campaigns.
+- The form records the two declarations as submitted. It does not verify age or mailbox ownership. If sensitive data rules require stronger authentication or written consent, keep collection disabled until that mechanism is approved and implemented. A neutral receipt reduces membership disclosure. It is returned only after the locked operation finds or appends a record and flushes successfully. Errors never confirm a subscription.

@@ -49,7 +49,8 @@
       }
       return;
     }
-    if (started) return;
+    // Keep session recording away from the whole page that accepts email addresses.
+    if (started || document.querySelector('#novedades[data-signups="open"]')) return;
     started = true;
     window.clarity = window.clarity || function () {
       (window.clarity.q = window.clarity.q || []).push(arguments);

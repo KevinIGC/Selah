@@ -4,7 +4,7 @@ const KEY_PROPERTY = 'SELAH_UNSUBSCRIBE_KEY';
 const HEADERS = [
   'Subscriber ID', 'Email address', 'Registration date and time', 'Subscription status',
   'Preferred language', 'Subscription source', 'Consent date and time',
-  'Last update sent at', 'Inactive since'
+  'Last update sent at', 'Inactive since', 'Consent notice version'
 ];
 
 function spreadsheet_() {
@@ -39,7 +39,7 @@ function locked_(work) {
   }
 }
 
-// Upgrade the original seven columns in place. Never reset a key or duplicate the daily trigger.
+// Extend known layouts only. Never backfill consent, reset a key or duplicate a trigger.
 function setupSubscriptions() {
   // Ask in the editor before writing anything or acquiring the list lock.
   ScriptApp.requireScopes(ScriptApp.AuthMode.FULL, [
@@ -49,14 +49,13 @@ function setupSubscriptions() {
   locked_(() => {
     const book = spreadsheet_();
     const sheet = book.getSheetByName(TAB) || book.insertSheet(TAB);
-    if (sheet.getLastRow() === 0) {
-      sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
-    } else if (sheet.getLastColumn() === 7) {
-      checkHeaders_(sheet, HEADERS.slice(0, 7));
+    const width = sheet.getLastRow() === 0 ? 0 : sheet.getLastColumn();
+    if ([0, 7, 9].includes(width)) {
+      if (width) checkHeaders_(sheet, HEADERS.slice(0, width));
       if (sheet.getMaxColumns() < HEADERS.length) {
         sheet.insertColumnsAfter(sheet.getMaxColumns(), HEADERS.length - sheet.getMaxColumns());
       }
-      sheet.getRange(1, 8, 1, 2).setValues([HEADERS.slice(7)]);
+      sheet.getRange(1, width + 1, 1, HEADERS.length - width).setValues([HEADERS.slice(width)]);
     }
     checkHeaders_(sheet);
     sheet.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold');
@@ -127,8 +126,25 @@ function findRow_(sheet, column, value) {
 }
 
 const ADULT_SOURCE = 'Selah homepage v2';
+// The former boolean switch cannot enable this version. Keep the release absent until approval.
+function emailRelease_() {
+  try {
+    const {version, contact} = JSON.parse(PropertiesService.getScriptProperties().getProperty('SELAH_EMAIL_RELEASE'));
+    if (typeof version !== 'string' || !/^\d{4}-\d{2}-\d{2}\.[a-f0-9]{64}$/.test(version) ||
+        typeof contact !== 'string' || !validEmail_(contact)) return null;
+    const date = version.slice(0, 10);
+    const start = new Date(date + 'T00:00:00-06:00');
+    if (new Date(date).toISOString().slice(0, 10) !== date || !(start <= new Date())) return null;
+    return { version, contact };
+  } catch {
+    return null;
+  }
+}
+
 function isActive_(sheet, entry, now) {
-  if (entry.row[3] !== 'Subscribed' || entry.row[5] !== ADULT_SOURCE) return false;
+  if (entry.row[3] !== 'Subscribed' || entry.row[5] !== ADULT_SOURCE ||
+      !(entry.row[6] instanceof Date) || !Number.isFinite(entry.row[6].getTime()) ||
+      !/^\d{4}-\d{2}-\d{2}\.[a-f0-9]{64}$/.test(entry.row[9])) return false;
   if (expiresAt_(entry.row) > now) return true;
   sheet.getRange(entry.number, 4).setValue('Expired');
   sheet.getRange(entry.number, 9).setValue(now);
@@ -187,7 +203,9 @@ function unsubscribe_(token) {
 }
 
 function reply_(status) {
-  const ok = ['subscribed', 'already_subscribed', 'unsubscribed'].includes(status);
+  // A public receipt must not identify members or imply that an opt-out was reversed.
+  if (['subscribed', 'already_subscribed', 'inactive'].includes(status)) status = 'processed';
+  const ok = status === 'processed' || status === 'unsubscribed';
   return ContentService.createTextOutput(JSON.stringify({ ok, status }))
     .setMimeType(ContentService.MimeType.JSON);
 }
@@ -208,6 +226,8 @@ function subscribe_(p) {
   if (!validEmail_(email)) return 'invalid_email';
   if (p.consent !== 'true') return 'missing_consent';
   return locked_(() => {
+    const release = emailRelease_();
+    if (!release || p.noticeVersion !== release.version) return 'paused';
     // A signup burst must never prevent a recipient from opting out.
     const cache = CacheService.getScriptCache();
     const bucket = 'posts-' + Math.floor(Date.now() / 60000);
@@ -219,7 +239,7 @@ function subscribe_(p) {
     const entry = findRow_(sheet, 2, email);
     const now = new Date();
     if (entry) return isActive_(sheet, entry, now) ? 'already_subscribed' : 'inactive';
-    sheet.appendRow([Utilities.getUuid(), email, now, 'Subscribed', p.language, ADULT_SOURCE, now, '', '']);
+    sheet.appendRow([Utilities.getUuid(), email, now, 'Subscribed', p.language, ADULT_SOURCE, now, '', '', release.version]);
     return 'subscribed';
   });
 }
@@ -232,7 +252,8 @@ function doPost(e) {
     if (Object.keys(e.parameters).some(key => e.parameters[key].length !== 1)) return reply_('rejected');
     if (p.action === 'unsubscribe') return reply_(unsubscribe_(p.token || ''));
     if (p.action || p.token) return reply_('rejected');
-    if (PropertiesService.getScriptProperties().getProperty('SELAH_SIGNUPS_ENABLED') !== 'true') return reply_('paused');
+    const release = emailRelease_();
+    if (!release || p.noticeVersion !== release.version) return reply_('paused');
     if (p.adult !== 'true') return reply_('missing_eligibility');
     return reply_(subscribe_(p));
   } catch {
