@@ -1,0 +1,14 @@
+# macOS metadata
+.DS_Store
+._*
+
+# Local configuration and exports. Keep only reviewed source and docs in _email.
+.env
+.env.*
+.clasp.json
+.clasprc.json
+/_email/*
+!/_email/README.md
+!/_email/SelahEmail.gs
+!/_email/SendUpdate.gs
+!/_email/backend.test.cjs

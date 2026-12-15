@@ -2,6 +2,7 @@
   const section = document.getElementById('novedades');
   if (!section || section.hidden) return;
   const form = section.querySelector('form');
+  const open = section.dataset.signups === 'open';
   const { email, eligible, consent, website } = form.elements;
   const fields = form.querySelector('.updates-fields');
   const submit = form.querySelector('[type="submit"]');
@@ -103,7 +104,7 @@
 
   form.addEventListener('submit', async event => {
     event.preventDefault();
-    if (state === 'loading' || fields.hidden) return;
+    if (!open || state === 'loading' || fields.hidden) return;
     const address = email.value.trim().toLowerCase();
     if (!validEmail(address)) state = 'invalid_email';
     else if (!eligible.checked) state = 'missing_eligibility';
@@ -131,5 +132,6 @@
     localize();
   });
   localize();
-  form.hidden = toggle.hidden = false;
+  toggle.hidden = false;
+  form.hidden = section.querySelector('.updates-details').hidden = !open;
 })();

@@ -17,10 +17,10 @@
   <link rel="preload" as="image" href="assets/atardecer.webp">
   <link rel="preload" as="font" href="assets/fonts/newsreader-latin-standard-normal.woff2" type="font/woff2" crossorigin>
   <link rel="preload" as="font" href="assets/fonts/newsreader-latin-standard-italic.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=16">
+  <link rel="stylesheet" href="styles.css?v=17">
   <script src="app.js?v=9" defer></script>
   <script src="email-api.js?v=1" defer></script>
-  <script src="subscribe.js?v=6" defer></script>
+  <script src="subscribe.js?v=7" defer></script>
   <script src="analytics.js?v=1" defer></script>
 </head>
 <body class="home">
@@ -162,13 +162,13 @@
     </div>
   </section>
 
-  <!-- Keep hidden until the privacy review and server opt-in are complete. -->
-  <section class="subscription section" id="novedades" aria-labelledby="updates-title" hidden>
+  <section class="subscription section" id="novedades" aria-labelledby="updates-title" data-signups="paused">
     <div class="wrap" data-reveal>
       <div class="updates-star" aria-hidden="true"><img src="assets/star.svg" width="24" height="30" alt=""></div>
       <p class="eyebrow" data-en="THIS IS JUST THE BEGINNING">ESTO ES SOLO EL COMIENZO</p>
       <h2 id="updates-title"><span data-en="Be part of what">Sé parte de lo que</span> <em data-en="we’re building.">estamos construyendo.</em></h2>
       <p class="updates-copy" data-en="We want you to be part of this story from the start. Get updates about Selah, see what we’re working on, and be among the first to hear when we launch.">Queremos que seas parte de esta historia desde el comienzo. Recibe novedades sobre Selah, descubre lo que estamos preparando y sé de los primeros en enterarte de nuestro lanzamiento.</p>
+      <p id="updates-paused" data-en="New signups are paused. We’ll let you know here when you can join.">Las nuevas suscripciones están en pausa. Aquí te avisaremos cuando puedas unirte.</p>
       <form id="subscribe" method="post" novalidate data-clarity-mask="true" hidden>
         <div class="updates-fields">
           <p class="updates-note" id="updates-guidance" data-en="If you’re under 13, need permission or aren’t sure, leave your email out. A parent or guardian can sign up with their own address instead.">Si tienes menos de 13 años, necesitas permiso o tienes dudas, no escribas tu correo. Tu madre, padre o tutor puede suscribirse con su propio correo.</p>
@@ -196,9 +196,11 @@
         </div>
         <p id="updates-status" role="status" aria-atomic="true" tabindex="-1"></p>
       </form>
+      <div class="updates-details" hidden>
+        <p class="updates-note" id="updates-privacy" data-en="Selah is an independent project. We use Google Sheets to store your email, language, subscription details and consent record so we can send you development and launch updates.">Selah es un proyecto independiente. Guardamos tu correo, idioma, datos de suscripción y registro de consentimiento en Google Sheets para enviarte noticias del desarrollo y lanzamiento.</p>
+        <p class="updates-note" data-en="No spam. Just important news about Selah. You can unsubscribe at any time.">Sin spam. Solo novedades importantes sobre Selah. Puedes cancelar tu suscripción en cualquier momento.</p>
+      </div>
       <noscript>Activa JavaScript para suscribirte. <span lang="en">Enable JavaScript to subscribe.</span></noscript>
-      <p class="updates-note" id="updates-privacy" data-en="Selah is an independent project. We use Google Sheets to store your email, language, subscription details and consent record so we can send you development and launch updates.">Selah es un proyecto independiente. Guardamos tu correo, idioma, datos de suscripción y registro de consentimiento en Google Sheets para enviarte noticias del desarrollo y lanzamiento.</p>
-      <p class="updates-note" data-en="No spam. Just important news about Selah. You can unsubscribe at any time.">Sin spam. Solo novedades importantes sobre Selah. Puedes cancelar tu suscripción en cualquier momento.</p>
       <div class="updates-links">
         <a class="updates-policy" href="privacy/#novedades" data-en="Email privacy notice">Aviso de privacidad</a>
         <a class="updates-optout" href="mailto:selah.app.unidos@gmail.com?subject=Baja%20de%20novedades" data-en="Unsubscribe by email">Solicitar baja</a>

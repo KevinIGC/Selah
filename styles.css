@@ -555,6 +555,16 @@ header nav a[aria-current] { font-weight: 650; color: var(--accent-text); }
   font-size: clamp(1rem, 1.35vw, 1.12rem);
   text-wrap: balance;
 }
+#updates-paused {
+  max-width: 29rem;
+  margin: 0 auto .75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--accent-line);
+  text-wrap: balance;
+  font-weight: 550;
+}
+#novedades:not([data-signups="open"]) noscript,
+#novedades[data-signups="open"] #updates-paused { display: none; }
 #subscribe { max-width: 37rem; margin: 0 auto; }
 .updates-row, .updates-email { display: flex; align-items: center; }
 .updates-row {
