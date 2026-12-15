@@ -12,9 +12,9 @@ Run **previewInactiveRecords** in the editor to count unsubscribed and expired r
 
 ### Eligibility and inactive records
 
-Selah intends to accept people aged 13 or older who can consent independently where they live, subject to review. Where permission is needed, direct a parent or guardian to subscribe with their own address. The form requires a separate unchecked declaration. The server checks `eligible=true` before processing a signup. This is a self-declaration. It cannot establish age, jurisdiction, authority or address ownership. No new Sheet column, date of birth, identity document or guardian details are needed. Do not enable worldwide collection solely on the basis of that checkbox.
+The mailing list is for adults aged 18 or older who can consent on their own and enter their own address. The form uses two separate unchecked boxes. Apps Script requires `adult=true` and `consent=true`. A previous form sending only `eligible=true` cannot register anyone. This is self-declaration. It does not independently verify age, jurisdiction or email ownership. Do not collect birth dates or IDs. No new sheet column is needed. Before sending, exclude any older records lacking the adult declaration.
 
-If a subscriber appears too young, stop sends immediately. In the private Subscribers tab locate the exact affected address. For an active row set D to `Unsubscribed` and I to the current date and time as a fixed value. Leave already inactive rows inactive. Clear any pending send authorization for that row in the Update tab. Do not ask for age evidence or record the reason in the list. Signed unsubscribe links and status checks still work. Use the same status change for a support opt-out.
+If a subscriber appears to be under 18, stop sends immediately. In the private Subscribers tab locate the exact affected address. For an active row set D to `Unsubscribed` and I to the current date and time as a fixed value. Leave already inactive rows inactive. Clear any pending send authorization for that row in the Update tab. Do not ask for age evidence or record the reason in the list. Signed unsubscribe links and status checks still work. Use the same status change for a support opt-out.
 
 For opt-outs, suspected underage signups and expired records, remove the entire record as soon as retention obligations permit. No optional grace period or matching code is planned. Review the actual deadline and any applicable hold, copies, version history, previews and sender drafts before authorizing deletion. No timer deletes rows. The public form cannot reactivate an inactive row. Once erased, that address can be entered again as a new signup.
 
@@ -85,7 +85,7 @@ Run `sendPreparedUpdate` in the editor **only to send a real message**. It check
 | C · Registration date and time | Server time when the row was created |
 | D · Subscription status | Starts as `Subscribed` |
 | E · Preferred language | `es` or `en` from the form at submission |
-| F · Subscription source | Server-defined `Selah homepage` |
+| F · Subscription source | Server-defined `Selah homepage v2` identifies the adult form. Never relabel older records. |
 | G · Consent date and time | Server time of acceptance of the explicit opt-in |
 | H · Last update sent at | Blank until an update is sent |
 | I · Inactive since | Time the system marked the record unsubscribed or expired |
@@ -111,8 +111,8 @@ Use an address you control or a unique synthetic address at `example.com` in the
 
 | Check | Expected result |
 | --- | --- |
-| Submit a blank or malformed address, then a valid address without eligibility confirmation, then without email consent | Localized field error and focus. No POST and no row. |
-| Check eligibility and consent and submit a new mixed-case address after at least one second on the page | Loading appears. Repeated taps send one POST. A readable JSON reply with `ok: true` and `status: "subscribed"` shows the thank-you message. H and I start blank. |
+| Submit a blank or malformed address, then a valid address without the adult declaration, then without email consent | Localized field error and focus. No POST and no row. |
+| Check the adult declaration and consent and submit a new mixed-case address after at least one second on the page | Loading appears. Repeated taps send one POST. A readable JSON reply with `ok: true` and `status: "subscribed"` shows the thank-you message. H and I start blank. |
 | Reload and repeat with different case, surrounding spaces or a different language | `already_subscribed` and one unchanged row. |
 | Submit the same new address from two tabs together | One row with one UUID. The second request sees the existing subscription or a temporary busy response. Retry safely after contention. |
 | Submit a second new address from the English form | English confirmation and `en` in E. The Spanish form records `es`. |
@@ -125,9 +125,9 @@ To check server-side validation independently, run the following in browser DevT
 const source = await (await fetch(document.querySelector('script[src^="email-api.js"]').src)).text();
 const endpoint = source.match(/const endpoint = '([^']+)'/)[1];
 if (!endpoint.endsWith('/exec')) throw new Error('Configure the web app URL first');
-for (const change of [{ eligible: 'false' }, { consent: 'false' }, { email: 'bad' }, { website: 'bot' }]) {
+for (const change of [{ adult: 'false' }, { consent: 'false' }, { email: 'bad' }, { website: 'bot' }]) {
   const body = new URLSearchParams({
-    email: 'check@example.com', language: 'es', elapsed: '2000', website: '', eligible: 'true', consent: 'true', ...change
+    email: 'check@example.com', language: 'es', elapsed: '2000', website: '', adult: 'true', consent: 'true', ...change
   });
   const response = await fetch(endpoint, { method: 'POST', body, credentials: 'omit' });
   console.log(response.status, await response.json());

@@ -4,11 +4,11 @@
 
 La [sección de novedades](https://selahunidos.com/#novedades) está visible. Las altas siguen en pausa. La página permite consultar el borrador del aviso [en español](https://selahunidos.com/privacy/#novedades) y [en inglés](https://selahunidos.com/privacy/#email-updates), así como solicitar la baja por correo. Los enlaces personales de baja siguen funcionando.
 
-- La lista es independiente de las cuentas de la app. El formulario previsto separa la declaración de edad y capacidad para suscribirse del consentimiento para recibir correos. No pide fecha de nacimiento ni documentos.
+- La lista es independiente de las cuentas de la app. La lista se limita a personas de 18 años o más. El formulario separa la declaración de mayoría de edad del consentimiento para recibir correos. No pide fecha de nacimiento ni documentos.
 - La suscripción vence tras 12 meses sin envíos. La baja y el vencimiento impiden la reactivación mientras el registro permanezca en la lista. La vista previa de registros inactivos solo muestra totales. La eliminación sigue siendo manual.
 - Las páginas de inicio y equipo solo cargan Microsoft Clarity si la persona lo autoriza desde el pie de página. Puede retirar el permiso en ese mismo lugar. Las páginas de privacidad y de baja no cargan Clarity.
 
-Antes de abrir las altas quedan pendientes la identificación y el domicilio del responsable en el aviso, la revisión de las medidas para adolescentes en los países donde se ofrezca la lista y los plazos de conservación aplicables. La edad mínima propuesta de 13 años no determina por sí sola si una persona puede suscribirse de forma independiente.
+Antes de abrir las altas quedan pendientes la identificación y el domicilio del responsable en el aviso y los plazos de conservación aplicables. La declaración de la persona no verifica su edad de forma independiente.
 
 ## Revisión anterior de la app y del sitio
 

@@ -126,8 +126,9 @@ function findRow_(sheet, column, value) {
   return { number, row: sheet.getRange(number, 1, 1, HEADERS.length).getValues()[0] };
 }
 
+const ADULT_SOURCE = 'Selah homepage v2';
 function isActive_(sheet, entry, now) {
-  if (entry.row[3] !== 'Subscribed') return false;
+  if (entry.row[3] !== 'Subscribed' || entry.row[5] !== ADULT_SOURCE) return false;
   if (expiresAt_(entry.row) > now) return true;
   sheet.getRange(entry.number, 4).setValue('Expired');
   sheet.getRange(entry.number, 9).setValue(now);
@@ -218,7 +219,7 @@ function subscribe_(p) {
     const entry = findRow_(sheet, 2, email);
     const now = new Date();
     if (entry) return isActive_(sheet, entry, now) ? 'already_subscribed' : 'inactive';
-    sheet.appendRow([Utilities.getUuid(), email, now, 'Subscribed', p.language, 'Selah homepage', now, '', '']);
+    sheet.appendRow([Utilities.getUuid(), email, now, 'Subscribed', p.language, ADULT_SOURCE, now, '', '']);
     return 'subscribed';
   });
 }
@@ -232,7 +233,7 @@ function doPost(e) {
     if (p.action === 'unsubscribe') return reply_(unsubscribe_(p.token || ''));
     if (p.action || p.token) return reply_('rejected');
     if (PropertiesService.getScriptProperties().getProperty('SELAH_SIGNUPS_ENABLED') !== 'true') return reply_('paused');
-    if (p.eligible !== 'true') return reply_('missing_eligibility');
+    if (p.adult !== 'true') return reply_('missing_eligibility');
     return reply_(subscribe_(p));
   } catch {
     return reply_('error');

@@ -102,7 +102,7 @@ function fixture() {
   calls.length = 0;
   function post(overrides, event = {}) {
     const parameter = overrides?.action ? overrides :
-      { email: '  Test+Selah@Example.COM ', eligible: 'true', consent: 'true', language: 'es', elapsed: '1200', website: '', ...overrides };
+      { email: '  Test+Selah@Example.COM ', adult: 'true', consent: 'true', language: 'es', elapsed: '1200', website: '', ...overrides };
     return context.doPost({
       postData: { length: 120, type: 'application/x-www-form-urlencoded;charset=UTF-8' },
       parameter,
@@ -149,7 +149,7 @@ test('signup and duplicate lookups stay locked until flush and preserve consent'
   assert.match(row[0], /^[a-f0-9-]{36}$/);
   assert.equal(row[1], 'test+selah@example.com');
   assert.equal(row[2].getTime(), row[6].getTime());
-  assert.deepEqual(row.slice(3, 6), ['Subscribed', 'es', 'Selah homepage']);
+  assert.deepEqual(row.slice(3, 6), ['Subscribed', 'es', 'Selah homepage v2']);
   assert.deepEqual(post({ email: row[1], language: 'en' }), { ok: true, status: 'already_subscribed' });
   assert.deepEqual(calls.slice(-4), ['lock', 'search', 'flush', 'release']);
   assert.equal(row[4], 'es');
@@ -279,17 +279,41 @@ test('sender checks for expiry before sending even if the trigger has not run', 
   assert.match(draft[3], /Skipped/);
 });
 
-test('requires a separate eligibility declaration before looking up an email', () => {
+test('requires a separate adult declaration before looking up an email', () => {
   const { post, rows, calls } = fixture();
-  for (const eligible of [undefined, 'false', '1', 'on', 'TRUE', '']) {
-    assert.deepEqual(post({ eligible }), { ok: false, status: 'missing_eligibility' });
+  for (const adult of [undefined, 'false', '1', 'on', 'TRUE', '']) {
+    assert.deepEqual(post({ adult }), { ok: false, status: 'missing_eligibility' });
   }
-  assert.equal(post({ eligible: 'true', consent: 'false' }).status, 'missing_consent');
-  assert.equal(post({}, { parameters: { eligible: ['true', 'false'] } }).status, 'rejected');
+  assert.equal(post({ adult: 'true', consent: 'false' }).status, 'missing_consent');
+  assert.equal(post({}, { parameters: { adult: ['true', 'false'] } }).status, 'rejected');
   assert.deepEqual(calls, []);
   assert.equal(rows.length, 1);
   assert.equal(post().status, 'subscribed');
   assert.equal(rows[1].length, 9);
+});
+
+test('the previous age declaration cannot qualify a signup for the adult list', () => {
+  const { post, rows, calls } = fixture();
+  const legacy = { eligible: 'true', email: 'old@example.org', consent: 'true', language: 'en', elapsed: '1300' };
+  assert.deepEqual(post(legacy, { parameter: legacy, parameters: Object.fromEntries(
+    Object.entries(legacy).map(([key, value]) => [key, [value]])
+  ) }), { ok: false, status: 'missing_eligibility' });
+  assert.equal(rows.length, 1);
+  assert.deepEqual(calls, []);
+});
+
+test('a legacy signup stays excluded from updates and can still opt out', () => {
+  const { post, rows, draft, sent, context } = fixture();
+  post();
+  const row = rows[1];
+  row[5] = 'Selah homepage';
+  const token = new URL(context.unsubscribeLink_(row)).hash.slice(1);
+  draft.splice(0, 4, row[0], 'News', 'Test update', 'SEND');
+  context.sendPreparedUpdate();
+  assert.equal(sent.length, 0);
+  assert.equal(post().status, 'inactive');
+  assert.equal(row[5], 'Selah homepage');
+  assert.equal(post({ action: 'unsubscribe', token }).status, 'unsubscribed');
 });
 
 test('signup is off by default and leaves signed opt-outs available', () => {
