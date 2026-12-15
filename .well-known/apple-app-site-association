@@ -1,0 +1,17 @@
+{
+    "applinks": {
+        "details": [
+            {
+                "appIDs": [
+                    "898VRXZK7Z.com.kevinisaac.selah"
+                ],
+                "components": [
+                    {
+                        "/": "/post/*",
+                        "comment": "Open shared Selah publications"
+                    }
+                ]
+            }
+        ]
+    }
+}

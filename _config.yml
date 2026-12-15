@@ -1,0 +1,3 @@
+# Keep GitHub Pages' Jekyll build and its default exclusions (including _email).
+include:
+  - .well-known

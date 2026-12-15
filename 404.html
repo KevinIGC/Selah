@@ -6,18 +6,25 @@
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#090909" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f4f6fb" media="(prefers-color-scheme: light)">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Selah">
+  <meta property="og:title" content="Selah — Donde la fe nos une.">
+  <meta property="og:description" content="Conoce la red social cristiana que estamos creando para compartir historias, orar unos por otros y crecer en Cristo.">
+  <meta property="og:image" content="https://selahunidos.com/assets/atardecer.webp">
+  <meta property="og:url" content="https://selahunidos.com/">
   <title>Página no encontrada — Selah</title>
+  <base href="/">
   <script>
     // Use the same asset paths on the custom domain and on GitHub Pages project previews.
     const isProjectSite = location.hostname.endsWith('.github.io') &&
       /^\/selah(?:\/|$)/i.test(location.pathname);
     const siteRoot = location.protocol === 'file:' ? './' : isProjectSite ? '/Selah/' : '/';
-    const base = document.createElement('base');
-    base.href = siteRoot;
-    document.head.append(base);
+    document.querySelector('base').href = siteRoot;
   </script>
   <link rel="icon" href="assets/star.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=11">
+  <link rel="stylesheet" href="styles.css?v=19">
   <style>
     body {
       display: grid;
@@ -30,14 +37,73 @@
     .eyebrow { justify-content: center; }
     h1 { margin: 0 0 1.5rem; }
     .button { margin-top: 2rem; }
+    #shared { width: 100%; padding-block: 7rem; }
+    #shared header {
+      position: absolute;
+      inset: 1.5rem 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    #shared h1 { font-size: clamp(2.35rem, 9vw, 4.8rem); }
+    #shared em { display: block; }
+    #shared p {
+      max-width: 29rem;
+      margin: 0 auto;
+      font-size: clamp(1rem, 2vw, 1.15rem);
+      text-wrap: balance;
+    }
   </style>
 </head>
 <body class="not-found">
-  <main>
+  <main id="missing">
     <p class="eyebrow"><img src="assets/star.svg" width="16" height="20" alt="">Selah · 404</p>
     <h1>Página no encontrada</h1>
     <p>Es posible que el enlace haya cambiado o que la página ya no esté disponible.</p>
     <a class="button" href="index.html">Volver al inicio</a>
   </main>
+  <main id="shared" hidden>
+    <header class="wrap">
+      <a class="brand" href="./"><img src="assets/star.svg" width="28" height="35" alt=""><span>SELAH</span></a>
+      <button class="updates-language" type="button">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></svg>
+        <span>English</span>
+      </button>
+    </header>
+    <div class="updates-star"><img src="assets/star.svg" width="20" height="25" alt=""></div>
+    <div lang="es">
+      <h1>Una publicación <em>para ti.</em></h1>
+      <p>Para leerla, abre este enlace en la app de Selah. Pronto estará disponible en el App Store.</p>
+    </div>
+    <div lang="en">
+      <h1>A post <em>for you.</em></h1>
+      <p>Open this link in the Selah app to read the post. Selah is coming soon to the App Store.</p>
+    </div>
+    <a class="button" href="./#features">
+      <span lang="es">Conoce Selah</span><span lang="en">Explore Selah</span>
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+    </a>
+  </main>
+  <script>
+    // Pages serves this document for every unknown path. Never look up or display the ID.
+    const path = location.pathname.slice(siteRoot.length);
+    if (/^post\/[^/]+$/.test(path) && !/%2f|%5c/i.test(path)) {
+      document.getElementById('missing').hidden = true;
+      document.getElementById('shared').hidden = false;
+      const requested = new URLSearchParams(location.search).get('lang');
+      const preferred = /^en\b/i.test(navigator.language) ? 'en' : 'es';
+      const toggle = document.querySelector('#shared button');
+      const translations = document.querySelectorAll('#shared [lang]');
+      function setLanguage(lang) {
+        document.documentElement.lang = lang;
+        document.title = lang === 'es' ? 'Publicación compartida — Selah' : 'Shared post — Selah';
+        for (const item of translations) item.hidden = item.lang !== lang;
+        toggle.lang = lang === 'es' ? 'en' : 'es';
+        toggle.querySelector('span').textContent = lang === 'es' ? 'English' : 'Español';
+      }
+      setLanguage(['es', 'en'].includes(requested) ? requested : preferred);
+      toggle.addEventListener('click', () => setLanguage(toggle.lang));
+    }
+  </script>
 </body>
 </html>
