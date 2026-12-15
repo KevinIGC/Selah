@@ -2,7 +2,7 @@
   const section = document.getElementById('novedades');
   if (!section || section.hidden) return;
   const form = section.querySelector('form');
-  const { email, consent, website } = form.elements;
+  const { email, eligible, consent, website } = form.elements;
   const fields = form.querySelector('.updates-fields');
   const submit = form.querySelector('[type="submit"]');
   const feedback = document.getElementById('updates-status');
@@ -18,6 +18,7 @@
       button: submit.querySelector('span').textContent,
       loading: 'Guardando…',
       invalid_email: 'Escribe un correo electrónico válido.',
+      missing_eligibility: 'Confirma que tienes al menos 13 años y puedes suscribirte por tu cuenta. Si necesitas permiso, tu madre, padre o tutor puede usar su propio correo.',
       missing_consent: 'Marca la casilla para aceptar recibir novedades de Selah.',
       subscribed: '¡Ya eres parte de esta historia! Gracias por acompañarnos desde el comienzo.',
       already_subscribed: '¡Ya eres parte de esta historia! Este correo ya está suscrito.',
@@ -30,6 +31,7 @@
       button: 'Count me in',
       loading: 'Saving…',
       invalid_email: 'Enter a valid email address.',
+      missing_eligibility: 'Confirm that you’re at least 13 and can sign up on your own. If you need permission, a parent or guardian can use their own address.',
       missing_consent: 'Check the box to agree to receive updates from Selah.',
       subscribed: 'You’re part of this story! Thank you for being with us from the start.',
       already_subscribed: 'You’re already part of this story! This email is already subscribed.',
@@ -49,12 +51,15 @@
     const busy = state === 'loading';
     fields.hidden = state === 'subscribed' || state === 'already_subscribed';
     fields.setAttribute('aria-busy', String(busy));
-    email.disabled = consent.disabled = submit.disabled = toggle.disabled = busy;
+    email.disabled = eligible.disabled = consent.disabled = submit.disabled = toggle.disabled = busy;
     submit.querySelector('span').textContent = busy ? copy.loading : copy.button;
     feedback.textContent = copy[state] || '';
-    for (const input of [email, consent]) {
-      const invalid = input === email ? state === 'invalid_email' : state === 'missing_consent';
-      const descriptions = input === consent ? ['updates-privacy'] : [];
+    for (const [input, error, hint] of [
+      [email, 'invalid_email'], [eligible, 'missing_eligibility', 'updates-guidance'],
+      [consent, 'missing_consent', 'updates-privacy']
+    ]) {
+      const invalid = state === error;
+      const descriptions = hint ? [hint] : [];
       if (invalid) descriptions.unshift(feedback.id);
       input.setAttribute('aria-invalid', String(invalid));
       if (descriptions.length) input.setAttribute('aria-describedby', descriptions.join(' '));
@@ -87,12 +92,12 @@
   async function subscribe(address) {
     if (typeof postSelahEmail !== 'function') return 'unavailable';
     const result = await postSelahEmail({
-      email: address, consent: String(consent.checked), language,
+      email: address, eligible: String(eligible.checked), consent: String(consent.checked), language,
       website: website.value, elapsed: String(Math.floor(performance.now()))
     });
     if (result?.ok === false && result.status === 'paused') return 'unavailable';
     if (result?.ok === true && ['subscribed', 'already_subscribed'].includes(result.status)) return result.status;
-    if (result?.ok === false && ['invalid_email', 'missing_consent', 'inactive'].includes(result.status)) return result.status;
+    if (result?.ok === false && ['invalid_email', 'missing_eligibility', 'missing_consent', 'inactive'].includes(result.status)) return result.status;
     return 'error';
   }
 
@@ -101,6 +106,7 @@
     if (state === 'loading' || fields.hidden) return;
     const address = email.value.trim().toLowerCase();
     if (!validEmail(address)) state = 'invalid_email';
+    else if (!eligible.checked) state = 'missing_eligibility';
     else if (!consent.checked) state = 'missing_consent';
     else {
       state = 'loading';
@@ -110,6 +116,7 @@
     render();
     if (fields.hidden) form.reset();
     if (state === 'invalid_email') email.focus();
+    else if (state === 'missing_eligibility') eligible.focus();
     else if (state === 'missing_consent') consent.focus();
     else feedback.focus({ preventScroll: true });
   });

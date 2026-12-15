@@ -579,16 +579,19 @@ header nav a[aria-current] { font-weight: 650; color: var(--accent-text); }
 .updates-row:has(input:focus) input { outline: none; }
 .updates-row .button { min-height: 3.25rem; padding: .9rem 1.45rem; }
 .updates-row .button:disabled { cursor: progress; opacity: .8; transform: none; }
-.updates-consent {
+#updates-guidance { margin-bottom: 1rem; }
+.updates-checks { max-width: 33rem; margin: 1rem auto .6rem; }
+.updates-checks .updates-consent {
+  justify-content: flex-start;
+  align-items: flex-start;
   gap: .68rem;
-  width: fit-content;
   min-height: 44px;
-  margin: .65rem auto .2rem;
+  padding-block: .45rem;
   cursor: pointer;
   font-size: .92rem;
   text-align: left;
 }
-.updates-consent input { margin: 0; width: 1.15rem; height: 1.15rem; accent-color: var(--accent); flex: none; cursor: inherit; }
+.updates-consent input { margin: .18rem 0 0; width: 1.15rem; height: 1.15rem; accent-color: var(--accent); flex: none; cursor: inherit; }
 .updates-website { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
 #updates-status:not(:empty) { font-weight: 600; margin: .65rem auto 1rem; }
 .updates-fields[hidden] + #updates-status {
@@ -611,8 +614,6 @@ header nav a[aria-current] { font-weight: 650; color: var(--accent-text); }
   .updates-email { background: var(--bg); border: 1px solid var(--control-border); border-radius: 3rem; }
   .updates-row:has(input:focus) { outline: none; }
   .updates-email:focus-within { outline: 2px solid var(--accent-text); outline-offset: 3px; }
-  .updates-consent { align-items: flex-start; margin-block: 1.25rem .8rem; }
-  .updates-consent input { margin-top: .18rem; }
 }
 
 /* Questions, invitation and footer */

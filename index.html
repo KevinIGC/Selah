@@ -17,10 +17,10 @@
   <link rel="preload" as="image" href="assets/atardecer.webp">
   <link rel="preload" as="font" href="assets/fonts/newsreader-latin-standard-normal.woff2" type="font/woff2" crossorigin>
   <link rel="preload" as="font" href="assets/fonts/newsreader-latin-standard-italic.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=15">
+  <link rel="stylesheet" href="styles.css?v=16">
   <script src="app.js?v=9" defer></script>
   <script src="email-api.js?v=1" defer></script>
-  <script src="subscribe.js?v=5" defer></script>
+  <script src="subscribe.js?v=6" defer></script>
   <script src="analytics.js?v=1" defer></script>
 </head>
 <body class="home">
@@ -171,6 +171,7 @@
       <p class="updates-copy" data-en="We want you to be part of this story from the start. Get updates about Selah, see what we’re working on, and be among the first to hear when we launch.">Queremos que seas parte de esta historia desde el comienzo. Recibe novedades sobre Selah, descubre lo que estamos preparando y sé de los primeros en enterarte de nuestro lanzamiento.</p>
       <form id="subscribe" method="post" novalidate data-clarity-mask="true" hidden>
         <div class="updates-fields">
+          <p class="updates-note" id="updates-guidance" data-en="If you’re under 13, need permission or aren’t sure, leave your email out. A parent or guardian can sign up with their own address instead.">Si tienes menos de 13 años, necesitas permiso o tienes dudas, no escribas tu correo. Tu madre, padre o tutor puede suscribirse con su propio correo.</p>
           <div class="updates-row">
             <label class="updates-email">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="m3 6 9 7 9-7"/></svg>
@@ -181,10 +182,16 @@
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
             </button>
           </div>
-          <label class="updates-consent">
-            <input type="checkbox" name="consent" aria-describedby="updates-privacy" required>
-            <span data-en="I agree to receive email updates about Selah.">Acepto recibir correos electrónicos con novedades sobre Selah.</span>
-          </label>
+          <div class="updates-checks">
+            <label class="updates-consent">
+              <input type="checkbox" name="eligible" aria-describedby="updates-guidance" required>
+              <span data-en="I’m at least 13 and can sign up on my own where I live.">Tengo al menos 13 años y puedo suscribirme por mi cuenta donde vivo.</span>
+            </label>
+            <label class="updates-consent">
+              <input type="checkbox" name="consent" aria-describedby="updates-privacy" required>
+              <span data-en="I agree to receive email updates about Selah.">Acepto recibir correos electrónicos con novedades sobre Selah.</span>
+            </label>
+          </div>
           <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="updates-website">
         </div>
         <p id="updates-status" role="status" aria-atomic="true" tabindex="-1"></p>
