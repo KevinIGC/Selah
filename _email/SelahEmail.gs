@@ -1,10 +1,12 @@
 // Selah Email · run setupSubscriptions in the editor once per installation/upgrade.
+// Deploying this version accepts valid signups immediately, even if the website still
+// says “coming soon”. It uses columns A–I and needs no release property.
 const TAB = 'Subscribers';
 const KEY_PROPERTY = 'SELAH_UNSUBSCRIBE_KEY';
 const HEADERS = [
   'Subscriber ID', 'Email address', 'Registration date and time', 'Subscription status',
   'Preferred language', 'Subscription source', 'Consent date and time',
-  'Last update sent at', 'Inactive since', 'Consent notice version'
+  'Last update sent at', 'Inactive since'
 ];
 
 function spreadsheet_() {
@@ -50,7 +52,7 @@ function setupSubscriptions() {
     const book = spreadsheet_();
     const sheet = book.getSheetByName(TAB) || book.insertSheet(TAB);
     const width = sheet.getLastRow() === 0 ? 0 : sheet.getLastColumn();
-    if ([0, 7, 9].includes(width)) {
+    if ([0, 7].includes(width)) {
       if (width) checkHeaders_(sheet, HEADERS.slice(0, width));
       if (sheet.getMaxColumns() < HEADERS.length) {
         sheet.insertColumnsAfter(sheet.getMaxColumns(), HEADERS.length - sheet.getMaxColumns());
@@ -126,25 +128,9 @@ function findRow_(sheet, column, value) {
 }
 
 const ADULT_SOURCE = 'Selah homepage v2';
-// The former boolean switch cannot enable this version. Keep the release absent until approval.
-function emailRelease_() {
-  try {
-    const {version, contact} = JSON.parse(PropertiesService.getScriptProperties().getProperty('SELAH_EMAIL_RELEASE'));
-    if (typeof version !== 'string' || !/^\d{4}-\d{2}-\d{2}\.[a-f0-9]{64}$/.test(version) ||
-        typeof contact !== 'string' || !validEmail_(contact)) return null;
-    const date = version.slice(0, 10);
-    const start = new Date(date + 'T00:00:00-06:00');
-    if (new Date(date).toISOString().slice(0, 10) !== date || !(start <= new Date())) return null;
-    return { version, contact };
-  } catch {
-    return null;
-  }
-}
-
 function isActive_(sheet, entry, now) {
   if (entry.row[3] !== 'Subscribed' || entry.row[5] !== ADULT_SOURCE ||
-      !(entry.row[6] instanceof Date) || !Number.isFinite(entry.row[6].getTime()) ||
-      !/^\d{4}-\d{2}-\d{2}\.[a-f0-9]{64}$/.test(entry.row[9])) return false;
+      !(entry.row[6] instanceof Date) || !Number.isFinite(entry.row[6].getTime())) return false;
   if (expiresAt_(entry.row) > now) return true;
   sheet.getRange(entry.number, 4).setValue('Expired');
   sheet.getRange(entry.number, 9).setValue(now);
@@ -222,12 +208,11 @@ function validEmail_(value) {
 function subscribe_(p) {
   if (p.website || !/^\d{1,13}$/.test(p.elapsed) || Number(p.elapsed) < 1000 ||
       !['es', 'en'].includes(p.language)) return 'rejected';
-  const email = (p.email || '').trim().toLowerCase();
+  if (typeof p.email !== 'string' || /[\x00-\x1f\x7f]/.test(p.email)) return 'invalid_email';
+  const email = p.email.trim().toLowerCase();
   if (!validEmail_(email)) return 'invalid_email';
   if (p.consent !== 'true') return 'missing_consent';
   return locked_(() => {
-    const release = emailRelease_();
-    if (!release || p.noticeVersion !== release.version) return 'paused';
     // A signup burst must never prevent a recipient from opting out.
     const cache = CacheService.getScriptCache();
     const bucket = 'posts-' + Math.floor(Date.now() / 60000);
@@ -239,7 +224,7 @@ function subscribe_(p) {
     const entry = findRow_(sheet, 2, email);
     const now = new Date();
     if (entry) return isActive_(sheet, entry, now) ? 'already_subscribed' : 'inactive';
-    sheet.appendRow([Utilities.getUuid(), email, now, 'Subscribed', p.language, ADULT_SOURCE, now, '', '', release.version]);
+    sheet.appendRow([Utilities.getUuid(), email, now, 'Subscribed', p.language, ADULT_SOURCE, now, '', '']);
     return 'subscribed';
   });
 }
@@ -252,8 +237,6 @@ function doPost(e) {
     if (Object.keys(e.parameters).some(key => e.parameters[key].length !== 1)) return reply_('rejected');
     if (p.action === 'unsubscribe') return reply_(unsubscribe_(p.token || ''));
     if (p.action || p.token) return reply_('rejected');
-    const release = emailRelease_();
-    if (!release || p.noticeVersion !== release.version) return reply_('paused');
     if (p.adult !== 'true') return reply_('missing_eligibility');
     return reply_(subscribe_(p));
   } catch {
