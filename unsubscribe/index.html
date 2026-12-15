@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Cancelar suscripción — Selah</title>
+  <link rel="icon" href="../assets/star.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css?v=14">
+  <script defer src="../email-api.js?v=1"></script>
+  <script defer src="unsubscribe.js?v=1"></script>
+  <style>
+    body { min-height: 100svh; display: grid; place-items: center; text-align: center; }
+    main { max-width: 42rem; padding: 4rem 6%; }
+    h1 { margin: 2.5rem 0 1rem; font-size: clamp(2.35rem, 7vw, 4rem); }
+    #message { color: var(--muted); text-wrap: balance; }
+    #confirm { margin: 2rem 0 .75rem; }
+    #confirm:disabled { opacity: .8; cursor: progress; }
+    .updates-links { margin-top: 1.2rem; }
+    a { overflow-wrap: anywhere; }
+  </style>
+</head>
+<body class="subscription">
+  <main>
+    <a class="brand" href="../"><img src="../assets/star.svg" alt="" width="28" height="35"><span>SELAH</span></a>
+    <h1>Cancelar suscripción</h1>
+    <p role="status" aria-atomic="true" id="message"></p>
+    <button class="button" id="confirm" type="button" hidden></button>
+    <noscript>Para solicitar la baja, escribe al correo de Selah. <span lang="en">Email Selah to unsubscribe.</span></noscript>
+    <div class="updates-links">
+      <a id="support" href="mailto:selah.app.unidos@gmail.com?subject=Baja%20de%20novedades">selah.app.unidos@gmail.com</a>
+      <a id="privacy" href="../privacy/#novedades">Privacidad</a>
+    </div>
+  </main>
+</body>
+</html>

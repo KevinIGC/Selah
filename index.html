@@ -17,15 +17,11 @@
   <link rel="preload" as="image" href="assets/atardecer.webp">
   <link rel="preload" as="font" href="assets/fonts/newsreader-latin-standard-normal.woff2" type="font/woff2" crossorigin>
   <link rel="preload" as="font" href="assets/fonts/newsreader-latin-standard-italic.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=12">
+  <link rel="stylesheet" href="styles.css?v=15">
   <script src="app.js?v=9" defer></script>
-  <script type="text/javascript">
-    (function(c,l,a,r,i,t,y){
-      c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-      t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-      y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-    })(window, document, "clarity", "script", "zh9fbumaih");
-  </script>
+  <script src="email-api.js?v=1" defer></script>
+  <script src="subscribe.js?v=5" defer></script>
+  <script src="analytics.js?v=1" defer></script>
 </head>
 <body class="home">
 <a class="skip" href="#main">Ir al contenido</a>
@@ -166,6 +162,47 @@
     </div>
   </section>
 
+  <!-- Keep hidden until the privacy review and server opt-in are complete. -->
+  <section class="subscription section" id="novedades" aria-labelledby="updates-title" hidden>
+    <div class="wrap" data-reveal>
+      <div class="updates-star" aria-hidden="true"><img src="assets/star.svg" width="24" height="30" alt=""></div>
+      <p class="eyebrow" data-en="THIS IS JUST THE BEGINNING">ESTO ES SOLO EL COMIENZO</p>
+      <h2 id="updates-title"><span data-en="Be part of what">Sé parte de lo que</span> <em data-en="we’re building.">estamos construyendo.</em></h2>
+      <p class="updates-copy" data-en="We want you to be part of this story from the start. Get updates about Selah, see what we’re working on, and be among the first to hear when we launch.">Queremos que seas parte de esta historia desde el comienzo. Recibe novedades sobre Selah, descubre lo que estamos preparando y sé de los primeros en enterarte de nuestro lanzamiento.</p>
+      <form id="subscribe" method="post" novalidate data-clarity-mask="true" hidden>
+        <div class="updates-fields">
+          <div class="updates-row">
+            <label class="updates-email">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="m3 6 9 7 9-7"/></svg>
+              <input type="email" name="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" placeholder="Tu correo electrónico" aria-label="Tu correo electrónico" required>
+            </label>
+            <button class="button" type="submit">
+              <span>Quiero ser parte</span>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+            </button>
+          </div>
+          <label class="updates-consent">
+            <input type="checkbox" name="consent" aria-describedby="updates-privacy" required>
+            <span data-en="I agree to receive email updates about Selah.">Acepto recibir correos electrónicos con novedades sobre Selah.</span>
+          </label>
+          <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="updates-website">
+        </div>
+        <p id="updates-status" role="status" aria-atomic="true" tabindex="-1"></p>
+      </form>
+      <noscript>Activa JavaScript para suscribirte. <span lang="en">Enable JavaScript to subscribe.</span></noscript>
+      <p class="updates-note" id="updates-privacy" data-en="Selah is an independent project. We use Google Sheets to store your email, language, subscription details and consent record so we can send you development and launch updates.">Selah es un proyecto independiente. Guardamos tu correo, idioma, datos de suscripción y registro de consentimiento en Google Sheets para enviarte noticias del desarrollo y lanzamiento.</p>
+      <p class="updates-note" data-en="No spam. Just important news about Selah. You can unsubscribe at any time.">Sin spam. Solo novedades importantes sobre Selah. Puedes cancelar tu suscripción en cualquier momento.</p>
+      <div class="updates-links">
+        <a class="updates-policy" href="privacy/#novedades" data-en="Email privacy notice">Aviso de privacidad</a>
+        <a class="updates-optout" href="mailto:selah.app.unidos@gmail.com?subject=Baja%20de%20novedades" data-en="Unsubscribe by email">Solicitar baja</a>
+        <button type="button" class="updates-language" hidden>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></svg>
+          <span lang="en">English</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
   <section class="wrap section faq" id="preguntas" aria-labelledby="faq-title">
     <div data-reveal>
       <p class="eyebrow"><img src="assets/star.svg" width="16" height="20" alt="">Preguntas frecuentes</p>
@@ -196,6 +233,15 @@
   <a href="equipo.html">Conoce al equipo</a>
   <a href="privacy/">Privacidad</a>
   <a href="#main">Volver arriba <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></a>
+  <details id="analytics" hidden>
+    <summary>Preferencias de análisis</summary>
+    <p></p>
+    <div class="choices">
+      <button type="button" data-allow></button>
+      <button type="button" data-decline></button>
+      <output aria-live="polite"></output>
+    </div>
+  </details>
   <div class="footer-bottom"><span>© 2026 Selah. Aplicación en desarrollo.</span><span>Donde la fe nos une.</span></div>
 </footer>
 <div role="status" class="share-status" id="share-status"></div>
