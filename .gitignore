@@ -12,3 +12,5 @@
 !/_email/SelahEmail.gs
 !/_email/SendUpdate.gs
 !/_email/backend.test.cjs
+!/_email/browser.test.cjs
+!/_email/notice.example.json

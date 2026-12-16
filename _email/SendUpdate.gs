@@ -19,7 +19,7 @@ function sendPreparedUpdate() {
       return;
     }
     const row = entry.row;
-    const contact = 'selah.app.unidos@gmail.com';
+    const contact = CONTACT;
     if (!validEmail_(row[1]) || !['es', 'en'].includes(row[4])) throw new Error('Check this subscriber’s address and language.');
     const footer = row[4] === 'en'
       ? 'Unsubscribe from Selah updates'

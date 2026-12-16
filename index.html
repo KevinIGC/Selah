@@ -17,11 +17,12 @@
   <link rel="preload" as="image" href="assets/atardecer.webp">
   <link rel="preload" as="font" href="assets/fonts/newsreader-latin-standard-normal.woff2" type="font/woff2" crossorigin>
   <link rel="preload" as="font" href="assets/fonts/newsreader-latin-standard-italic.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=19">
+  <link rel="stylesheet" href="styles.css?v=22">
   <script src="app.js?v=9" defer></script>
   <script src="email-api.js?v=1" defer></script>
-  <script src="subscribe.js?v=10" defer></script>
-  <script src="analytics.js?v=2" defer></script>
+  <script src="privacy/email/notice.js?v=2" defer></script>
+  <script src="subscribe.js?v=12" defer></script>
+  <script src="analytics.js?v=3" defer></script>
 </head>
 <body class="home">
 <a class="skip" href="#main">Ir al contenido</a>
@@ -162,50 +163,39 @@
     </div>
   </section>
 
-  <section class="subscription section" id="novedades" aria-labelledby="updates-title" data-signups="paused">
+  <section class="subscription section" id="novedades" aria-labelledby="updates-title">
     <div class="wrap" data-reveal>
       <div class="updates-star" aria-hidden="true"><img src="assets/star.svg" width="24" height="30" alt=""></div>
-      <h2 id="updates-title"><span data-en="Be part of what">Sé parte de lo que</span> <em data-en="we’re building.">estamos construyendo.</em></h2>
-      <p class="updates-copy" id="updates-paused" data-en="Email updates coming soon.">Próximamente, novedades por correo.</p>
-      <p class="updates-copy" id="updates-invite" hidden data-en="Get occasional updates on our progress and launch.">Recibe noticias sobre el desarrollo y lanzamiento de Selah.</p>
-      <button class="button" id="updates-start" type="button" hidden aria-controls="updates-panel" aria-expanded="false" data-en="Join the list">Quiero ser parte</button>
-      <div id="updates-panel" hidden>
-        <!-- approved email notice -->
-        <form id="subscribe" method="post" novalidate data-clarity-mask="true" hidden>
-          <div class="updates-fields">
-            <p class="updates-note" id="updates-guidance" data-en="Use your own email address.">Usa tu propio correo electrónico.</p>
-            <div class="updates-row">
-              <label class="updates-email">
-                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="m3 6 9 7 9-7"/></svg>
-                <input type="email" name="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" placeholder="Tu correo electrónico" aria-label="Tu correo electrónico" required>
-              </label>
-              <button class="button" type="submit">
-                <span>Suscribirme</span>
-                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
-              </button>
-            </div>
-            <div class="updates-checks">
-              <label class="updates-consent">
-                <input type="checkbox" name="adult" aria-describedby="updates-guidance" required>
-                <span data-en="I’m 18 or older and can consent on my own where I live.">Tengo 18 años o más y puedo dar mi consentimiento por mi cuenta donde vivo.</span>
-              </label>
-              <label class="updates-consent">
-                <input type="checkbox" name="consent" aria-describedby="updates-privacy" required>
-                <span data-en="I agree to receive email updates about Selah.">Acepto recibir correos electrónicos con novedades sobre Selah.</span>
-              </label>
-            </div>
-            <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="updates-website">
+      <h2 id="updates-title"><span data-en="Be part of">Sé parte de</span> <em data-en="our story.">nuestra historia.</em></h2>
+      <p class="updates-copy" data-en="Get updates about Selah, our progress and our upcoming launch.">Recibe novedades sobre Selah, nuestro progreso y nuestro próximo lanzamiento.</p>
+      <p id="updates-paused" class="updates-note" role="status" data-en="Email signups are coming soon.">Próximamente podrás suscribirte.</p>
+      <form id="subscribe" method="post" novalidate data-clarity-mask="true">
+        <fieldset class="updates-fields" aria-labelledby="updates-title" disabled>
+          <div class="updates-row">
+            <label class="updates-email">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="m3 6 9 7 9-7"/></svg>
+              <input type="email" name="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" placeholder="Tu correo electrónico" aria-label="Tu correo electrónico" required>
+            </label>
+            <button class="button" type="submit">
+              <span>Suscribirme</span>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+            </button>
           </div>
-          <p id="updates-status" role="status" aria-atomic="true" tabindex="-1"></p>
-        </form>
-        <div class="updates-details" hidden>
-          <p class="updates-note" data-en="No spam. Just important news about Selah. You can unsubscribe at any time.">Sin spam. Solo novedades importantes sobre Selah. Puedes cancelar tu suscripción en cualquier momento.</p>
-        </div>
-      </div>
+          <label class="updates-consent">
+            <input type="checkbox" name="consent" aria-describedby="updates-privacy" required>
+            <span data-en="By subscribing, you agree to receive updates from Selah. You can unsubscribe at any time.">Al suscribirte, aceptas recibir novedades de Selah. Puedes cancelar tu suscripción en cualquier momento.</span>
+          </label>
+          <p class="updates-note" id="updates-privacy" hidden>
+            <span data-en="We use your email, language and signup record only for these updates.">Usamos tu correo, idioma y registro solo para estas novedades.</span>
+            <span data-en="Controller">Responsable</span> · <span data-email-detail="legalResponsibleParty"></span> · <span data-email-detail="legalAddress"></span>
+          </p>
+        </fieldset>
+        <p id="updates-status" role="status" aria-atomic="true" tabindex="-1"></p>
+      </form>
       <noscript>Activa JavaScript para suscribirte. <span lang="en">Enable JavaScript to subscribe.</span></noscript>
       <div class="updates-links">
-        <a class="updates-policy" href="privacy/#novedades" data-en="Privacy &amp; unsubscribe">Privacidad y bajas</a>
-        <a class="updates-optout" hidden href="mailto:selah.app.unidos@gmail.com?subject=Baja%20de%20novedades" data-en="Unsubscribe by email">Solicitar baja</a>
+        <a class="updates-policy" href="privacy/email/#novedades" data-en="Privacy notice">Aviso de privacidad</a>
+        <a class="updates-optout" href="mailto:selah.app.unidos@gmail.com?subject=Baja%20de%20novedades" data-en="Unsubscribe">Darme de baja</a>
         <button type="button" class="updates-language" hidden>
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></svg>
           <span lang="en">English</span>

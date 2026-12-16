@@ -1,6 +1,8 @@
 // Selah Email · run setupSubscriptions in the editor once per installation/upgrade.
-// Deploying this version accepts valid signups immediately, even if the website still
-// says “coming soon”. It uses columns A–I and needs no release property.
+// Paste only the approved public notice into the SELAH_EMAIL_NOTICE script property.
+// An absent or incomplete notice leaves signups closed, including direct POSTs.
+const NOTICE_PROPERTY = 'SELAH_EMAIL_NOTICE';
+const CONTACT = 'selah.app.unidos@gmail.com';
 const TAB = 'Subscribers';
 const KEY_PROPERTY = 'SELAH_UNSUBSCRIBE_KEY';
 const HEADERS = [
@@ -67,6 +69,11 @@ function setupSubscriptions() {
     sheet.autoResizeColumns(1, HEADERS.length);
 
     const props = PropertiesService.getScriptProperties();
+    if (!props.getProperty(NOTICE_PROPERTY)) {
+      props.setProperty(NOTICE_PROPERTY, JSON.stringify({
+        legalResponsibleParty: '', legalAddress: '', effectiveDate: '', privacyContactEmail: CONTACT
+      }));
+    }
     if (!props.getProperty(KEY_PROPERTY)) {
       props.setProperty(KEY_PROPERTY, Utilities.getUuid() + Utilities.getUuid());
     }
@@ -127,9 +134,9 @@ function findRow_(sheet, column, value) {
   return { number, row: sheet.getRange(number, 1, 1, HEADERS.length).getValues()[0] };
 }
 
-const ADULT_SOURCE = 'Selah homepage v2';
+const SOURCE = 'Selah homepage v3';
 function isActive_(sheet, entry, now) {
-  if (entry.row[3] !== 'Subscribed' || entry.row[5] !== ADULT_SOURCE ||
+  if (entry.row[3] !== 'Subscribed' || !['Selah homepage v2', SOURCE].includes(entry.row[5]) ||
       !(entry.row[6] instanceof Date) || !Number.isFinite(entry.row[6].getTime())) return false;
   if (expiresAt_(entry.row) > now) return true;
   sheet.getRange(entry.number, 4).setValue('Expired');
@@ -188,11 +195,28 @@ function unsubscribe_(token) {
   });
 }
 
-function reply_(status) {
+// Only fields intended for the public notice may cross this boundary.
+function publicNotice_() {
+  try {
+    const settings = JSON.parse(PropertiesService.getScriptProperties().getProperty(NOTICE_PROPERTY));
+    const legalResponsibleParty = settings.legalResponsibleParty.trim();
+    const legalAddress = settings.legalAddress.trim();
+    if (!legalResponsibleParty || !legalAddress) return null;
+    const effectiveDate = (settings.effectiveDate || '').trim();
+    if (effectiveDate && (!/^\d{4}-\d{2}-\d{2}$/.test(effectiveDate) ||
+        new Date(effectiveDate).toISOString().slice(0, 10) !== effectiveDate ||
+        new Date(effectiveDate + 'T00:00:00-06:00') > new Date())) return null;
+    return { legalResponsibleParty, legalAddress, effectiveDate, privacyContactEmail: CONTACT };
+  } catch {
+    return null;
+  }
+}
+
+function reply_(status, notice) {
   // A public receipt must not identify members or imply that an opt-out was reversed.
   if (['subscribed', 'already_subscribed', 'inactive'].includes(status)) status = 'processed';
-  const ok = status === 'processed' || status === 'unsubscribed';
-  return ContentService.createTextOutput(JSON.stringify({ ok, status }))
+  const ok = status === 'processed' || status === 'unsubscribed' || status === 'open';
+  return ContentService.createTextOutput(JSON.stringify({ ok, status, notice }))
     .setMimeType(ContentService.MimeType.JSON);
 }
 
@@ -213,6 +237,7 @@ function subscribe_(p) {
   if (!validEmail_(email)) return 'invalid_email';
   if (p.consent !== 'true') return 'missing_consent';
   return locked_(() => {
+    if (!publicNotice_()) return 'paused';
     // A signup burst must never prevent a recipient from opting out.
     const cache = CacheService.getScriptCache();
     const bucket = 'posts-' + Math.floor(Date.now() / 60000);
@@ -224,7 +249,7 @@ function subscribe_(p) {
     const entry = findRow_(sheet, 2, email);
     const now = new Date();
     if (entry) return isActive_(sheet, entry, now) ? 'already_subscribed' : 'inactive';
-    sheet.appendRow([Utilities.getUuid(), email, now, 'Subscribed', p.language, ADULT_SOURCE, now, '', '']);
+    sheet.appendRow([Utilities.getUuid(), email, now, 'Subscribed', p.language, SOURCE, now, '', '']);
     return 'subscribed';
   });
 }
@@ -236,8 +261,12 @@ function doPost(e) {
     const p = e.parameter;
     if (Object.keys(e.parameters).some(key => e.parameters[key].length !== 1)) return reply_('rejected');
     if (p.action === 'unsubscribe') return reply_(unsubscribe_(p.token || ''));
+    if (p.action === 'notice') {
+      const notice = publicNotice_();
+      return notice ? reply_('open', notice) : reply_('paused');
+    }
     if (p.action || p.token) return reply_('rejected');
-    if (p.adult !== 'true') return reply_('missing_eligibility');
+    if (!publicNotice_()) return reply_('paused');
     return reply_(subscribe_(p));
   } catch {
     return reply_('error');

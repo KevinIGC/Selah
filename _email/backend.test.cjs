@@ -5,7 +5,8 @@ const { readFileSync } = require('node:fs');
 const { randomUUID, createHmac } = require('node:crypto');
 const vm = require('node:vm');
 
-function fixture() {
+const notice = {legalResponsibleParty:'Fictional <b>fixture</b>', legalAddress:'Fixture & address', effectiveDate:'2020-01-01', privacyContactEmail:'selah.app.unidos@gmail.com'};
+function fixture(open = true) {
   const rows = [], calls = [], triggers = [], sent = [];
   const cache = new Map();
   const properties = new Map([['SELAH_SPREADSHEET_ID', 'test']]);
@@ -99,10 +100,11 @@ function fixture() {
   vm.runInContext(readFileSync(__dirname + '/SelahEmail.gs', 'utf8'), context);
   vm.runInContext(readFileSync(__dirname + '/SendUpdate.gs', 'utf8'), context);
   context.setupSubscriptions();
+  if (open) properties.set('SELAH_EMAIL_NOTICE', JSON.stringify(notice));
   calls.length = 0;
   function post(overrides, event = {}) {
     const parameter = overrides?.action ? overrides :
-      { email: '  Test+Selah@Example.COM ', adult: 'true', consent: 'true', language: 'es', elapsed: '1200', website: '', ...overrides };
+      { email: '  Test+Selah@Example.COM ', consent: 'true', language: 'es', elapsed: '1200', website: '', ...overrides };
     return context.doPost({
       postData: { length: 120, type: 'application/x-www-form-urlencoded;charset=UTF-8' },
       parameter,
@@ -113,7 +115,7 @@ function fixture() {
   return { post, rows, calls, lock, context, properties, triggers, sent, draft };
 }
 
-// The private browser suite imports the same fake services without running this suite.
+// The local browser suite imports the same fake services without running this suite.
 module.exports = { fixture };
 if (require.main !== module) return;
 
@@ -153,7 +155,7 @@ test('signup and duplicate lookups stay locked until flush and preserve consent'
   assert.match(row[0], /^[a-f0-9-]{36}$/);
   assert.equal(row[1], 'test+selah@example.com');
   assert.equal(row[2].getTime(), row[6].getTime());
-  assert.deepEqual(row.slice(3, 6), ['Subscribed', 'es', 'Selah homepage v2']);
+  assert.deepEqual(row.slice(3, 6), ['Subscribed', 'es', 'Selah homepage v3']);
   assert.deepEqual(post({ email: row[1], language: 'en' }), { ok: true, status: 'processed' });
   assert.deepEqual(calls.slice(-4), ['lock', 'search', 'flush', 'release']);
   assert.equal(row[4], 'es');
@@ -285,27 +287,39 @@ test('sender checks for expiry before sending even if the trigger has not run', 
   assert.match(draft[3], /Skipped/);
 });
 
-test('requires a separate adult declaration before looking up an email', () => {
-  const { post, rows, calls } = fixture();
-  for (const adult of [undefined, 'false', '1', 'on', 'TRUE', '']) {
-    assert.deepEqual(post({ adult }), { ok: false, status: 'missing_eligibility' });
+test('closed by default and incomplete settings cannot expose data or reach the Sheet', () => {
+  const {post, properties, calls, rows} = fixture(false);
+  for (const setting of [properties.get('SELAH_EMAIL_NOTICE'), '', 'bad', null,
+    JSON.stringify({...notice,legalResponsibleParty:' '}),
+    JSON.stringify({...notice,legalAddress:''}),
+    JSON.stringify({...notice,effectiveDate:'2099-10-20'}),
+    JSON.stringify({...notice,effectiveDate:'2025-02-29'})]) {
+    properties.set('SELAH_EMAIL_NOTICE',setting);
+    assert.deepEqual(post({action:'notice'}), {ok:false,status:'paused'});
+    assert.equal(post().status,'paused');
   }
-  assert.equal(post({ adult: 'true', consent: 'false' }).status, 'missing_consent');
-  assert.equal(post({}, { parameters: { adult: ['true', 'false'] } }).status, 'rejected');
-  assert.deepEqual(calls, []);
-  assert.equal(rows.length, 1);
-  assert.equal(post().status, 'processed');
-  assert.equal(rows[1].length, 9);
+  assert.deepEqual(calls,[]);
+  assert.equal(rows.length,1);
 });
 
-test('the previous age declaration cannot qualify a signup for the adult list', () => {
-  const { post, rows, calls } = fixture();
-  const legacy = { eligible: 'true', email: 'old@example.org', consent: 'true', language: 'en', elapsed: '1300' };
-  assert.deepEqual(post(legacy, { parameter: legacy, parameters: Object.fromEntries(
-    Object.entries(legacy).map(([key, value]) => [key, [value]])
-  ) }), { ok: false, status: 'missing_eligibility' });
-  assert.equal(rows.length, 1);
-  assert.deepEqual(calls, []);
+test('only public notice fields are returned, and withdrawal still works while paused', () => {
+  const {post, context, properties, rows, calls} = fixture();
+  properties.set('SELAH_EMAIL_NOTICE',JSON.stringify({...notice,other:'secret'}));
+  assert.deepEqual(post({action:'notice'}), {ok:true,status:'open',notice});
+  assert.deepEqual(calls,[]);
+  assert.equal(post().status,'processed');
+  const token=new URL(context.unsubscribeLink_(rows[1])).hash.slice(1);
+  properties.delete('SELAH_EMAIL_NOTICE');
+  assert.equal(post().status,'paused');
+  assert.equal(post({action:'unsubscribe',token}).status,'unsubscribed');
+  assert.equal(rows[1][3],'Unsubscribed');
+});
+
+test('a configuration change while waiting for a lock stops the write',()=>{
+  const {post,properties,lock,rows}=fixture();
+  lock.tryLock=()=>{properties.delete('SELAH_EMAIL_NOTICE');return true;};
+  assert.equal(post().status,'paused');
+  assert.equal(rows.length,1);
 });
 
 test('a legacy signup stays excluded from updates and can still opt out', () => {
@@ -348,9 +362,9 @@ test('same public receipt for new, duplicate and inactive addresses with no reac
   assert.equal(rows.length, 2);
 });
 
-test('signup needs only the Sheet and normal submitted fields and preserves a previous tenth column', () => {
+test('signup needs only email and consent from the visitor and preserves a previous tenth column', () => {
   const {post, rows, properties, context} = fixture();
-  assert.deepEqual([...properties.keys()].sort(), ['SELAH_SPREADSHEET_ID','SELAH_UNSUBSCRIBE_KEY']);
+  assert.deepEqual([...properties.keys()].sort(), ['SELAH_EMAIL_NOTICE','SELAH_SPREADSHEET_ID','SELAH_UNSUBSCRIBE_KEY']);
   assert.deepEqual(post(), {ok:true,status:'processed'});
   rows[0].push('Consent notice version');
   rows[1].push('historical');
