@@ -253,3 +253,24 @@ document.querySelectorAll('[data-share]').forEach(control => {
   control.hidden = false;
   control.addEventListener('click', shareSelah);
 });
+
+// Only the public homepage may request impressions, never local or preview builds.
+const banner = document.querySelector('.site-banner');
+if (banner && location.origin === 'https://selahunidos.com') {
+  const unit = banner.querySelector('ins');
+  if (/^\d+$/.test(unit.dataset.adSlot) && matchMedia('(min-width: 320px)').matches) {
+    const script = document.createElement('script');
+    script.async = true;
+    script.crossOrigin = 'anonymous';
+    script.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + unit.dataset.adClient;
+    script.onload = () => {
+      banner.hidden = false;
+      try {
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+      } catch {
+        banner.hidden = true;
+      }
+    };
+    document.head.appendChild(script);
+  }
+}

@@ -686,6 +686,27 @@ footer a { display: inline-flex; min-height: 44px; align-items: center; gap: .5r
 footer p { display: none; }
 .footer-bottom { flex-basis: 100%; padding-top: 1.8rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; }
 
+/* Keep the banner below the footer and out of the way of its links. */
+.site-banner {
+  margin-inline: auto;
+  padding-bottom: calc(2rem + env(safe-area-inset-bottom));
+  text-align: center;
+  color: var(--muted);
+  font-size: .75rem;
+}
+.site-banner > span { display: block; margin-bottom: .5rem; }
+.site-banner .adsbygoogle { display: block; margin-inline: auto; width: min(100%, 320px); height: 100px; }
+@media (min-width: 500px) {
+  .site-banner .adsbygoogle { width: 468px; height: 60px; }
+}
+@media (min-width: 800px) {
+  .site-banner .adsbygoogle { width: 728px; height: 90px; }
+}
+@media (max-width: 319px) {
+  .site-banner { display: none; }
+}
+.site-banner:has(> ins[data-ad-status="unfilled"]) { display: none; }
+
 /* Guided demo */
 html:has(.tour[open]) { overflow: hidden; }
 .tour {
